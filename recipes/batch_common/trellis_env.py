@@ -162,22 +162,34 @@ def install(recipe, code="code", call=subprocess.check_call, output=subprocess.c
     The cheap refusals come first: pins, compiler, toolkit."""
     check_pins(recipe)
     os.environ.update(MAX_JOBS="2", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
-    uv = make_venv(recipe, call, which)
+    # Only interpreter provisioning needs the exact patch. Preserve the
+    # recipe's major/minor wheel tags and the archive's original fingerprint.
+    provision = recipe
+    if pack and pack.restoring and "native_python" in recipe["params"]:
+        patch = recipe["params"]["native_python"]
+        if not re.fullmatch(r"3\.10\.[0-9]{1,3}", patch) or pinned_env.short(patch) != recipe["pins"]["python"]:
+            raise ValueError("incompatible native Python patch")
+        provision = dict(recipe, pins=dict(recipe["pins"], python=patch))
+    uv = make_venv(provision, call, which)
     facts = {} if pack and pack.restoring else make_toolkit(recipe, output, fetch)
     facts["uv"] = said(output, [uv, "--version"])
-    pinned_env.install_torch(recipe, call)
-    checkout("trellis", "https://github.com/microsoft/TRELLIS.2.git", pin(recipe, code), call)
     utils = f"git+https://github.com/EasternJournalist/utils3d.git@{pin(recipe, 'utils3d')}"
-    pip(
+    packages = (
         "pillow", "imageio", "imageio-ffmpeg", "tqdm", "easydict", "opencv-python-headless",
         "trimesh", "matplotlib", "einops", f"transformers=={pin(recipe, 'transformers')}", "tensorboard",
         "pandas", "lpips", "zstandard", "kornia", "timm",
         # o-voxel declares unpinned Git sources for CuMesh and FlexGEMM.
         # The bundle supplies both. Resolve only its non-native dependencies here.
         *(["moderngl", "plyfile", "scipy"] if pack else [utils]),
-        options=("--only-binary=:all:",) if pack else (), call=call,
     )
-    wheel = pinned_env.install_flash_attn(recipe, call, fetch)
+    if pack and pack.parallel:
+        from trellis_pack import parallel_dependencies
+        wheel = parallel_dependencies(recipe, uv, code, packages, call, fetch, pack.phase)
+    else:
+        pinned_env.install_torch(recipe, call)
+        checkout("trellis", "https://github.com/microsoft/TRELLIS.2.git", pin(recipe, code), call)
+        pip(*packages, options=("--only-binary=:all:",) if pack else (), call=call)
+        wheel = pinned_env.install_flash_attn(recipe, call, fetch)
     facts["build"] = build_tools(output)
     if pack:
         facts["native_pack"] = pack.install((utils, *native_sources(recipe)), call, output)

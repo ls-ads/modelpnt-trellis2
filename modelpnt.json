@@ -13,6 +13,13 @@
   },
   "name": "trellis2",
   "native_build_tools": true,
+  "native_restore": {
+    "cross_driver_inference_verified": false,
+    "default_driver_policy": "exact",
+    "optional_driver_policy": "cuda124",
+    "optional_installer": "parallel",
+    "status": "experimental"
+  },
   "policy": {
     "commercial": false,
     "hosted_execution": false,
@@ -26,11 +33,11 @@
   },
   "schema": 1,
   "source": {
-    "commit": "096215424b83dfb779ef86e767f94e2a85c96e94",
+    "commit": "8ccd8b0e82386228c1e1d28acf59f5f71abf2c9f",
     "repository": "https://github.com/ls-ads/modelpnt"
   },
   "variants": {
     "512": "recipes/trellis2-512/recipe.ini"
   },
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

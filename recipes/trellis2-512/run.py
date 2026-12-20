@@ -115,7 +115,12 @@ def revisions(recipe):
 
 def install_key(recipe):
     """What a finished install is finished for: every pin."""
-    return hashlib.sha256(json.dumps(revisions(recipe), sort_keys=True).encode()).hexdigest()
+    identity = revisions(recipe)
+    if recipe["params"].get("native_install", "serial") != "serial":
+        identity["native_install"] = recipe["params"]["native_install"]
+    if "native_driver_policy" in recipe["params"]:
+        identity["native_driver_policy"] = recipe["params"]["native_driver_policy"]
+    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
 def export_settings(recipe):
