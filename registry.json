@@ -1,0 +1,14 @@
+{
+  "description": "Image to textured mesh. Evaluation only. Execution disabled.",
+  "inputs": [
+    "source.png"
+  ],
+  "license": "MIT + restricted dependencies",
+  "name": "trellis2-512",
+  "outputs": [
+    "candidate.glb"
+  ],
+  "restricted": true,
+  "title": "TRELLIS.2 512",
+  "version": "1.0.0"
+}

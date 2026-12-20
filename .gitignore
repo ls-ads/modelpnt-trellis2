@@ -1,0 +1,14 @@
+/target/
+__pycache__/
+*.pyc
+*.sqlite*
+*.safetensors
+*.whl
+*.zip
+*.onnx
+*.engine
+*.pt
+*.pth
+*.png
+*.glb
+.env*

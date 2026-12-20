@@ -1,0 +1,36 @@
+{
+  "checkpoint": {
+    "checkpoint": "microsoft/TRELLIS.2-4B",
+    "kind": "batch",
+    "model_id": "trellis2-512",
+    "name": "trellis2-512",
+    "revision": "af44b45f2e35a493886929c6d786e563ec68364d",
+    "title": "TRELLIS.2 image to textured GLB at 512"
+  },
+  "hardware": {
+    "max_cuda_capability": "9.0",
+    "min_vram_gb": 24
+  },
+  "name": "trellis2",
+  "native_build_tools": false,
+  "policy": {
+    "commercial": false,
+    "hosted_execution": false,
+    "source_license": "GPL-3.0-only",
+    "usage": "research-or-evaluation"
+  },
+  "runtime": {
+    "cuda": "12.4",
+    "python": "3.10",
+    "torch": "2.6.0"
+  },
+  "schema": 1,
+  "source": {
+    "commit": "f6f98a2ba8ce6611404856c8fd3d8975470cd356",
+    "repository": "https://github.com/ls-ads/modelpnt"
+  },
+  "variants": {
+    "512": "recipes/trellis2-512/recipe.ini"
+  },
+  "version": "1.0.0"
+}
