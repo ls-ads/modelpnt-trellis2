@@ -1,4 +1,4 @@
-"""Materialize only approved source files from a local ModelPnt Git commit."""
+"""Materialize only approved source files from a local modelpnt Git commit."""
 
 import argparse
 import configparser
@@ -74,7 +74,7 @@ def save(files):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Local ModelPnt checkout")
+    parser.add_argument("source", type=Path, help="Local modelpnt checkout")
     parser.add_argument("commit", help="Full reviewed Git commit")
     parser.add_argument("--native", action="store_true", help="Include private wheel build scripts only")
     parser.add_argument("--check", action="store_true", help="Compare without modifying any files")

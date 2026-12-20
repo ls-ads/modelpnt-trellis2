@@ -1,10 +1,10 @@
-# ModelPnt · TRELLIS.2
+# modelpnt · TRELLIS.2
 
 Source package for a research or evaluation run of TRELLIS.2 at 512. The input is one cropped RGBA cutout named `source.png`. The main output is a textured `candidate.glb`. The recipe also returns `result.json`, `validation.json` and two previews when rendering is available. Review geometry before use. A successful file transfer is no guarantee of a watertight mesh.
 
 ## Install and verify
 
-Clone this repository at a reviewed revision. Install the [ModelPnt CLI](https://github.com/ls-ads/modelpnt) separately. Keep the directory structure intact. No copy into the CLI installation is necessary. The CLI reads `recipes/trellis2-512/recipe.ini` directly. The manifest `modelpnt.json` describes this package. The website import file `registry.json` contains restricted metadata only. Hosted execution is disabled.
+Clone this repository at a reviewed revision. Install the [modelpnt CLI](https://github.com/ls-ads/modelpnt) separately. Keep the directory structure intact. No copy into the CLI installation is necessary. The CLI reads `recipes/trellis2-512/recipe.ini` directly. The manifest `modelpnt.json` describes this package. The website import file `registry.json` contains restricted metadata only. Hosted execution is disabled.
 
 From this directory, use Python 3.10 or newer to check the snapshot without network access.
 
@@ -16,7 +16,7 @@ python -B -m unittest -v test_package
 
 ## Research run
 
-Use a compatible NVIDIA card with at least 24 GB and CUDA compute capability up to 9.0. The native code targets PyTorch 2.6.0 and CUDA 12.4. Request permission for [DINOv3](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m) before staging. Use your own private bucket, a staged weights prefix and a fresh run prefix. Replace uppercase placeholders. Configure ModelPnt locally following its own documentation.
+Use a compatible NVIDIA card with at least 24 GB and CUDA compute capability up to 9.0. The native code targets PyTorch 2.6.0 and CUDA 12.4. Request permission for [DINOv3](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m) before staging. Use your own private bucket, a staged weights prefix and a fresh run prefix. Replace uppercase placeholders. Configure modelpnt locally following its own documentation.
 
 ~~~sh
 modelpnt --recipe recipes/trellis2-512/recipe.ini input plan --bucket BUCKET --prefix WEIGHTS
