@@ -55,10 +55,14 @@ if sample.numel() != 4 or not torch.allclose(sample, torch.ones_like(sample)):
 
 def fingerprint(recipe, output):
     target = json.loads(output([str(env.interpreter()), "-c", PROBE]).decode().splitlines()[-1])
-    if (target["platform"] != "linux-x86_64" or target["gpu"] != TARGET or target["cc"] != [8, 9]
+    gpu = recipe.get("params", {}).get("native_gpu", TARGET)
+    if gpu != TARGET and (gpu not in ("NVIDIA L40S", "NVIDIA L40", "NVIDIA RTX 6000 Ada Generation")
+                          or recipe["params"].get("native_driver_policy") != "cuda124"):
+        raise ValueError("unsupported native GPU")
+    if (target["platform"] != "linux-x86_64" or target["gpu"] != gpu or target["cc"] != [8, 9]
             or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", target["driver"])
             or not target["abi"] or target["libc"][0] != "glibc"):
-        raise ValueError("native pack needs Linux x86_64 glibc and an RTX 4090 with a known driver")
+        raise ValueError("native pack needs Linux x86_64 glibc and the selected Ada GPU with a known driver")
     pins = {k: v for k, v in recipe["pins"].items() if k != "native_pack"}
     return {"version": 1, "target": target,
             "pins_sha256": hashlib.sha256(json.dumps(pins, sort_keys=True).encode()).hexdigest()}
@@ -233,7 +237,9 @@ class Pack:
             qualification["driver_qualification"] = qualify(target["target"], driver)
             # Compare the source driver's version against the trusted manifest.
             # Keep the actual observed fingerprint intact for the receipt.
-            expected = dict(target, target=dict(target["target"], driver=driver))
+            expected = dict(target, target=dict(target["target"], driver=driver, gpu=TARGET))
+            if target["target"]["gpu"] != TARGET:
+                qualification["archive_gpu"] = TARGET
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
             directory = Path(tmp)
             if self.restoring:

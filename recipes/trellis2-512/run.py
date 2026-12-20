@@ -118,6 +118,8 @@ def install_key(recipe):
     identity = revisions(recipe)
     if recipe["params"].get("native_install", "serial") != "serial":
         identity["native_install"] = recipe["params"]["native_install"]
+    if "native_gpu" in recipe["params"]:
+        identity["native_gpu"] = recipe["params"]["native_gpu"]
     if "native_driver_policy" in recipe["params"]:
         identity["native_driver_policy"] = recipe["params"]["native_driver_policy"]
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()

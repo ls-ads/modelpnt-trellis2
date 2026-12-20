@@ -35,8 +35,8 @@ Plans can contact providers. Neither command rents a GPU. Review staged file acc
 ## Optional native wheels
 
 Version 1.2.0 includes experimental source tools for a private RTX 4090
-wheel cache. Use the [matching modelpnt commit](https://github.com/ls-ads/modelpnt/tree/8ccd8b0e82386228c1e1d28acf59f5f71abf2c9f)
-and follow its [native build procedure](https://github.com/ls-ads/modelpnt/blob/8ccd8b0e82386228c1e1d28acf59f5f71abf2c9f/recipes/trellis2-512/README.md#native-host-checks).
+wheel cache. Use the [matching modelpnt commit](https://github.com/ls-ads/modelpnt/tree/6a4c76285d5ef0f3292682d5c8cf6f408c75c232)
+and follow its [native build procedure](https://github.com/ls-ads/modelpnt/blob/6a4c76285d5ef0f3292682d5c8cf6f408c75c232/recipes/trellis2-512/README.md#native-host-checks).
 The default recipe and upstream pins are unchanged. Keep the generated
 archives private. Reuse requires a trusted SHA-256 from your own build.
 
@@ -54,9 +54,11 @@ python -B recipes/trellis2-512/native_recipe.py SHA256 --pack PATH/native-pack.z
 
 The second command generates a separate evaluation profile. Neither command
 rents a GPU. Plan the chosen recipe before starting a session. Live testing
-confirmed rejection of a mismatched driver on the exact profile. Inference
-on a different driver and the parallel installer's end-to-end speed remain
-unverified. This source package ships no wheels, model weights or engines.
+confirmed rejection of a mismatched driver on the exact profile. Adding
+`--ada "NVIDIA L40"` to the second command selects a separate L40 profile.
+One L40 trial restored a private RTX 4090 archive across driver patch versions
+and reached readiness in 246 seconds. All three jobs succeeded. The two
+warm samples took 20.07 and 15.57 seconds. Other Ada cards remain unverified. This source package ships no wheels, model weights or engines.
 
 ## Reproduce the source archive
 
@@ -66,8 +68,8 @@ creates an uncompressed ZIP with fixed metadata. It prints the SHA-256 and
 refuses to overwrite an existing file.
 
 ~~~sh
-python -B refresh.py ../modelpnt 8ccd8b0e82386228c1e1d28acf59f5f71abf2c9f --native --check
-python -B refresh.py ../modelpnt 8ccd8b0e82386228c1e1d28acf59f5f71abf2c9f --native --bundle modelpnt-trellis2-1.2.0-source.zip
+python -B refresh.py ../modelpnt 6a4c76285d5ef0f3292682d5c8cf6f408c75c232 --native --check
+python -B refresh.py ../modelpnt 6a4c76285d5ef0f3292682d5c8cf6f408c75c232 --native --bundle modelpnt-trellis2-1.2.0-source.zip
 ~~~
 
 The checksum list covers recipe sources, license and manifests. The archive

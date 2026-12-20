@@ -47,7 +47,14 @@ def host_pins(pack, wanted, pins):
             raise ValueError("invalid native manifest") from error
 
 
-def generate(pin, root=ROOT, parallel=False, pack=None, qualify_cuda124=False):
+ADA = ("NVIDIA L40S", "NVIDIA L40", "NVIDIA RTX 6000 Ada Generation")
+
+
+def generate(pin, root=ROOT, parallel=False, pack=None, qualify_cuda124=False, ada=None):
+    if ada is not None:
+        if not qualify_cuda124 or ada not in ADA:
+            raise ValueError("Ada restore needs a supported card and CUDA qualification")
+        root = root / ada.replace(" ", "-")
     build = pin == "build"
     if not build and not re.fullmatch(r"[a-f0-9]{64}", pin):
         raise ValueError("expected build or a trusted SHA-256 digest")
@@ -67,7 +74,9 @@ def generate(pin, root=ROOT, parallel=False, pack=None, qualify_cuda124=False):
     folder.mkdir(parents=True, exist_ok=False)
     settings = recipe["batch"]
     del settings["runpod_image"]
-    settings["runpod_gpus"] = "NVIDIA GeForce RTX 4090"
+    settings["runpod_gpus"] = ada or "NVIDIA GeForce RTX 4090"
+    if ada:
+        recipe["params"]["native_gpu"] = ada
     support = [s.strip() for s in settings["support"].split(",")] + ["trellis_pack.py"]
     if qualify_cuda124:
         support.append("native_driver.py")
@@ -100,9 +109,10 @@ def main():
     parser.add_argument("--pack", type=Path, help="native-pack.zip collected from a trusted build")
     parser.add_argument("--parallel", action="store_true", help="overlap checkout and binary downloads on restore")
     parser.add_argument("--qualify-cuda124", action="store_true", help="evaluate another CUDA 12.4-capable driver")
+    parser.add_argument("--ada", choices=ADA, help="evaluate the trusted 4090 archive on this exact Ada GPU")
     args = parser.parse_args()
     try:
-        folder = generate(args.pin, parallel=args.parallel, pack=args.pack, qualify_cuda124=args.qualify_cuda124)
+        folder = generate(args.pin, parallel=args.parallel, pack=args.pack, qualify_cuda124=args.qualify_cuda124, ada=args.ada)
     except ValueError as error:
         parser.error(str(error))
     print(folder / "recipe.ini")
