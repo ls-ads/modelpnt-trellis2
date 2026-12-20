@@ -146,34 +146,44 @@ def measure(recipe, output=subprocess.check_output):
     return pinned_env.measure(recipe, VERSION_PINS, PROBE, output)
 
 
-def install(recipe, code="code", call=subprocess.check_call, output=subprocess.check_output,
-            which=shutil.which, fetch=download):
-    """Build the whole environment and return what it turned out to be.
-    The cheap refusals come first: pins, compiler, toolkit."""
-    check_pins(recipe)
-    os.environ.update(MAX_JOBS="2", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
-    uv = make_venv(recipe, call, which)
-    facts = make_toolkit(recipe, output, fetch)
-    facts["uv"] = said(output, [uv, "--version"])
-    pinned_env.install_torch(recipe, call)
-    checkout("trellis", "https://github.com/microsoft/TRELLIS.2.git", pin(recipe, code), call)
-    pip(
-        "pillow", "imageio", "imageio-ffmpeg", "tqdm", "easydict", "opencv-python-headless",
-        "trimesh", "matplotlib", "einops", f"transformers=={pin(recipe, 'transformers')}", "tensorboard",
-        "pandas", "lpips", "zstandard", "kornia", "timm",
-        f"git+https://github.com/EasternJournalist/utils3d.git@{pin(recipe, 'utils3d')}",
-        call=call,
-    )
-    wheel = pinned_env.install_flash_attn(recipe, call, fetch)
-    facts["build"] = build_tools(output)
-    for package in (
+def native_sources(recipe):
+    return (
         f"git+https://github.com/NVlabs/nvdiffrast.git@{pin(recipe, 'nvdiffrast')}",
         f"git+https://github.com/JeffreyXiang/nvdiffrec.git@{pin(recipe, 'nvdiffrec')}",
         f"git+https://github.com/JeffreyXiang/CuMesh.git@{pin(recipe, 'cumesh')}",
         f"git+https://github.com/JeffreyXiang/FlexGEMM.git@{pin(recipe, 'flexgemm')}",
         "./trellis/o-voxel",
-    ):
-        build_native(package, call)
+    )
+
+
+def install(recipe, code="code", call=subprocess.check_call, output=subprocess.check_output,
+            which=shutil.which, fetch=download, pack=None):
+    """Build the whole environment and return what it turned out to be.
+    The cheap refusals come first: pins, compiler, toolkit."""
+    check_pins(recipe)
+    os.environ.update(MAX_JOBS="2", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+    uv = make_venv(recipe, call, which)
+    facts = {} if pack and pack.restoring else make_toolkit(recipe, output, fetch)
+    facts["uv"] = said(output, [uv, "--version"])
+    pinned_env.install_torch(recipe, call)
+    checkout("trellis", "https://github.com/microsoft/TRELLIS.2.git", pin(recipe, code), call)
+    utils = f"git+https://github.com/EasternJournalist/utils3d.git@{pin(recipe, 'utils3d')}"
+    pip(
+        "pillow", "imageio", "imageio-ffmpeg", "tqdm", "easydict", "opencv-python-headless",
+        "trimesh", "matplotlib", "einops", f"transformers=={pin(recipe, 'transformers')}", "tensorboard",
+        "pandas", "lpips", "zstandard", "kornia", "timm",
+        # o-voxel declares unpinned Git sources for CuMesh and FlexGEMM.
+        # The bundle supplies both. Resolve only its non-native dependencies here.
+        *(["moderngl", "plyfile", "scipy"] if pack else [utils]),
+        options=("--only-binary=:all:",) if pack else (), call=call,
+    )
+    wheel = pinned_env.install_flash_attn(recipe, call, fetch)
+    facts["build"] = build_tools(output)
+    if pack:
+        facts["native_pack"] = pack.install((utils, *native_sources(recipe)), call, output)
+    else:
+        for package in native_sources(recipe):
+            build_native(package, call)
     facts.update(measure(recipe, output))
     facts.update({"interpreter": str(interpreter()), **wheel})
     return {"environment": facts}

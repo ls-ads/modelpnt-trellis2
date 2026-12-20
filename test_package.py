@@ -51,6 +51,26 @@ class TestPackage(unittest.TestCase):
         for role in ["inputs", "outputs"]:
             self.assertEqual(info[role][0], self.config["batch"][role].split(",")[0])
 
+    def test_native_variant(self):
+        import runpy
+        import tempfile
+        if not self.model["native_build_tools"]:
+            self.assertFalse(any((refresh.ROOT / name).exists() for name in refresh.OPTIONAL))
+            return
+        generate = runpy.run_path(str(refresh.ROOT / refresh.OPTIONAL[0]))["generate"]
+        with tempfile.TemporaryDirectory() as tmp:
+            for pin in ("build", "a" * 64):
+                folder = generate(pin, root=Path(tmp))
+                recipe = configparser.ConfigParser(interpolation=None)
+                recipe.read(folder / "recipe.ini", encoding="utf-8")
+                self.assertEqual(recipe["pins"]["native_pack"], pin)
+                self.assertNotIn("runpod_image", recipe["batch"])
+                self.assertEqual("fetch" in recipe, pin != "build")
+                for script in recipe["batch"]["support"].split(","):
+                    path = folder / script.strip()
+                    self.assertEqual(path.parent, folder)
+                    compile(path.read_bytes(), str(path), "exec")
+
     def test_refresh_rejects_unpinned(self):
         with self.assertRaises(ValueError):
             refresh.assemble(Path("."), "HEAD", False)

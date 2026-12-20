@@ -38,7 +38,7 @@ def assemble(source, commit, native):
     recipe = configparser.ConfigParser(interpolation=None)
     recipe.read_string(files[ENTRY].decode())
     package = {
-        "schema": 1, "name": "trellis2", "version": "1.0.0",
+        "schema": 1, "name": "trellis2", "version": "1.1.0" if native else "1.0.0",
         "source": {"repository": "https://github.com/ls-ads/modelpnt", "commit": commit},
         "variants": {"512": ENTRY},
         "native_build_tools": native,

@@ -238,6 +238,9 @@ def stage_gpu(run, _inputs):
 
 
 def stage_install(run, _inputs):
+    if "native_pack" in run.recipe["pins"]:
+        from trellis_pack import Pack
+        return trellis_env.install(run.recipe, pack=Pack(run, _inputs))
     return trellis_env.install(run.recipe)
 
 
@@ -452,6 +455,12 @@ def install(run, child):
     pinned ones, and built as on any image when not."""
     work, recipe = Path.cwd(), run.recipe
     local, key = [work / "trellis", trellis_env.interpreter(work)], install_key(recipe)
+    if "native_pack" in recipe["pins"]:
+        if recipe["pins"]["native_pack"] == "build":
+            if stop_after(recipe) != "install":
+                raise ValueError("a native pack build requires stop_after=install")
+            return run.stage("install", lambda: child("install"), outputs=["native-pack.zip"], key=key)
+        return run.stage("install", lambda: child("install"), local=local, key=key, shared=True)
     image = prebuilt.adopt(run, "install", key, revisions(recipe), local, lambda: trellis_env.measure(recipe))
     info = run.stage("install", lambda: child("install"), local=local, key=key, cache=INSTALLED)
     prebuilt.note(run, "install", image)
@@ -470,7 +479,8 @@ def install_check(run, child):
         **prebuilt.result_fact(run, "install"),
     }
     stages.write_json(run.path("install-check.json"), report)
-    return {"file": run.name("install-check.json"), "outputs": []}
+    outputs = [run.name("native-pack.zip")] if recipe["pins"].get("native_pack") == "build" else []
+    return {"file": run.name("install-check.json"), "outputs": outputs}
 
 
 def prepare(run, child):
@@ -618,6 +628,11 @@ def resident_generate(run, key, serving):
 
 
 def session_prepare(run, child):
+    if run.recipe["pins"].get("native_pack") == "build":
+        install_check(run, child)
+        report = stages.read_json(run.path("install-check.json"))
+        stages.write_json(run.out / "prepared.json", {**report, "serving": None})
+        return
     if stop_after(run.recipe) != "none":
         raise ValueError("a session needs stop_after = none")
     if (run.job.get("session_dir") and run.recipe["params"].get("session_pipeline") == "resident"

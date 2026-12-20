@@ -12,7 +12,7 @@
     "min_vram_gb": 24
   },
   "name": "trellis2",
-  "native_build_tools": false,
+  "native_build_tools": true,
   "policy": {
     "commercial": false,
     "hosted_execution": false,
@@ -26,11 +26,11 @@
   },
   "schema": 1,
   "source": {
-    "commit": "f6f98a2ba8ce6611404856c8fd3d8975470cd356",
+    "commit": "096215424b83dfb779ef86e767f94e2a85c96e94",
     "repository": "https://github.com/ls-ads/modelpnt"
   },
   "variants": {
     "512": "recipes/trellis2-512/recipe.ini"
   },
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

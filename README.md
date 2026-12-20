@@ -4,7 +4,7 @@ Source package for a research or evaluation run of TRELLIS.2 at 512. The input i
 
 ## Install and verify
 
-Clone this repository at a reviewed revision. Install the [modelpnt CLI](https://github.com/ls-ads/modelpnt) separately. Keep the directory structure intact. No copy into the CLI installation is necessary. The CLI reads `recipes/trellis2-512/recipe.ini` directly. The manifest `modelpnt.json` describes this package. The website import file `registry.json` contains restricted metadata only. Hosted execution is disabled.
+Clone this repository at a reviewed revision. Install the [modelpnt CLI](https://github.com/ls-ads/modelpnt) separately. Keep the directory structure intact. No copy into the CLI installation is necessary. The CLI reads `recipes/trellis2-512/recipe.ini` directly. The manifest `modelpnt.json` describes this package. The website import file `registry.json` contains restricted metadata only. Public hosted execution is disabled.
 
 From this directory, use Python 3.10 or newer to check the snapshot without network access.
 
@@ -31,6 +31,10 @@ Plans can contact providers. Neither command rents a GPU. Review staged file acc
 2. Use an authorized RGBA cutout for a separate warm-up. Supply the same input bytes in each comparison. Use seed 42, decimation target 700 and texture size 512. Measure at least three warm repetitions per variant.
 3. Compare admission, sampling, export, collection, end-to-end latency and cost per successful output. Report failed jobs too. Confirm input and output digests, material references, triangle count, degenerate faces and open boundaries. Inspect both previews. Do not assume deterministic output hashes across runs.
 4. Share only aggregate measurements with model version, hardware, units and sample count. Keep inputs and provider receipts private.
+
+## Optional native wheels
+
+Version 1.1.0 includes source tools for an experimental private RTX 4090 wheel cache. Use the CLI and [native build procedure](https://github.com/ls-ads/modelpnt/blob/096215424b83dfb779ef86e767f94e2a85c96e94/recipes/trellis2-512/README.md) at the exact source commit in `modelpnt.json`. The default recipe stays unchanged. Keep generated archives private. A matching GPU alone is insufficient for restore. The runtime, ABI and driver must also match. Measure preparation and verify the first output on each host before drawing performance conclusions.
 
 ## Updating this package
 
