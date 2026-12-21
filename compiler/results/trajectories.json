@@ -1,0 +1,156 @@
+{
+  "device": "A100-SXM4-40GB",
+  "description": "12 unconditional 512 Euler steps, native occupancy, substitute shape blocks 20-24, texture 15-24, level 3 exact site counts. CUDA times sum transformer segments excluding first step and all builds, no other pipeline operations.",
+  "cases": [
+    {
+      "backend": "trt",
+      "timings": {
+        "shape": {
+          "native": 659.4744,
+          "trt": 566.1286,
+          "onnx": 663.2131
+        },
+        "tex": {
+          "native": 662.2925,
+          "trt": 475.6296,
+          "onnx": 645.204
+        }
+      },
+      "skipped": [],
+      "index": 20,
+      "count": 930,
+      "cell_iou": 0.986401,
+      "face_change": -376,
+      "displacement_voxels_p95": 0.07711,
+      "rgb_mae": 0.000186,
+      "material_mae": 0.000163,
+      "shape_l2": 0.014285563491284847,
+      "tex_l2": 0.0038658063858747482
+    },
+    {
+      "backend": "onnx",
+      "timings": {
+        "shape": {
+          "native": 659.4744,
+          "trt": 566.1286,
+          "onnx": 663.2131
+        },
+        "tex": {
+          "native": 662.2925,
+          "trt": 475.6296,
+          "onnx": 645.204
+        }
+      },
+      "skipped": [],
+      "index": 20,
+      "count": 930,
+      "cell_iou": 0.987725,
+      "face_change": -76,
+      "displacement_voxels_p95": 0.08061,
+      "rgb_mae": 0.000166,
+      "material_mae": 0.00015,
+      "shape_l2": 0.00699571892619133,
+      "tex_l2": 0.005668317899107933
+    },
+    {
+      "backend": "trt",
+      "timings": {
+        "shape": {
+          "native": 638.4855,
+          "trt": 552.1807,
+          "onnx": 649.8877
+        },
+        "tex": {
+          "native": 642.8283,
+          "trt": 471.7097,
+          "onnx": 641.0691
+        }
+      },
+      "skipped": [],
+      "index": 1,
+      "count": 1008,
+      "cell_iou": 0.977878,
+      "face_change": 312,
+      "displacement_voxels_p95": 0.13888,
+      "rgb_mae": 0.001164,
+      "material_mae": 0.0007,
+      "shape_l2": 0.004282347392290831,
+      "tex_l2": 0.011469484306871891
+    },
+    {
+      "backend": "onnx",
+      "timings": {
+        "shape": {
+          "native": 638.4855,
+          "trt": 552.1807,
+          "onnx": 649.8877
+        },
+        "tex": {
+          "native": 642.8283,
+          "trt": 471.7097,
+          "onnx": 641.0691
+        }
+      },
+      "skipped": [],
+      "index": 1,
+      "count": 1008,
+      "cell_iou": 0.984873,
+      "face_change": 418,
+      "displacement_voxels_p95": 0.09159,
+      "rgb_mae": 0.000877,
+      "material_mae": 0.000555,
+      "shape_l2": 0.00357905775308609,
+      "tex_l2": 0.009496255777776241
+    },
+    {
+      "backend": "trt",
+      "timings": {
+        "shape": {
+          "native": 1132.1672,
+          "trt": 1100.9024,
+          "onnx": 1237.0186
+        },
+        "tex": {
+          "native": 1115.5743,
+          "trt": 1069.5004,
+          "onnx": 1363.0454
+        }
+      },
+      "skipped": [],
+      "index": 8,
+      "count": 3744,
+      "cell_iou": 0.989886,
+      "face_change": -1394,
+      "displacement_voxels_p95": 0.05719,
+      "rgb_mae": 0.002055,
+      "material_mae": 0.001121,
+      "shape_l2": 0.011682484298944473,
+      "tex_l2": 0.016667040064930916
+    },
+    {
+      "backend": "onnx",
+      "timings": {
+        "shape": {
+          "native": 1132.1672,
+          "trt": 1100.9024,
+          "onnx": 1237.0186
+        },
+        "tex": {
+          "native": 1115.5743,
+          "trt": 1069.5004,
+          "onnx": 1363.0454
+        }
+      },
+      "skipped": [],
+      "index": 8,
+      "count": 3744,
+      "cell_iou": 0.991808,
+      "face_change": -246,
+      "displacement_voxels_p95": 0.04886,
+      "rgb_mae": 0.001248,
+      "material_mae": 0.000714,
+      "shape_l2": 0.007775919046252966,
+      "tex_l2": 0.010780264623463154
+    }
+  ]
+}

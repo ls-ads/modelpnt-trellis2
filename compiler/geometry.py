@@ -39,7 +39,7 @@ def phase(xyz):
     return theta.cos(), theta.sin()
 
 
-def denoise(weights, cases, texture):
+def denoise(weights, cases, texture, hook=None):
     key = "imgshape2tex" if texture else "img2shape"
     ckpt, = [name for name in adapter.FILES if key in name and "512" in name]
     profile = Profile(count=5, precision="bf16", checkpoint=ckpt)
@@ -61,8 +61,9 @@ def denoise(weights, cases, texture):
         for t, prev in zip(times, times[1:]):
             latent = torch.cat([x, case["shape"]], -1) if texture else x
             h, mod, context = prepare(latent, torch.tensor([1000*t], device="cuda"), cond)
-            for net in blocks:
-                h = net(h, mod, context, *phases)
+            for i, net in enumerate(blocks):
+                args = (h, mod, context, *phases)
+                h = net(*args) if hook is None else hook(case, profile, i, net, args)
             x = x - (t-prev)*finish(h)
         if not torch.isfinite(x).all():
             raise ValueError("nonfinite sparse features")
