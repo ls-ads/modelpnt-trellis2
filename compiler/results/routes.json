@@ -1,0 +1,125 @@
+{
+  "seed_train": [
+    7331,
+    181
+  ],
+  "seed_holdout": [
+    101,
+    903,
+    299
+  ],
+  "order": [
+    "structure",
+    "texture-512",
+    "texture-1024",
+    "shape-512",
+    "shape-1024"
+  ],
+  "description": "Bit i selects compiled blocks 5*i through 5*i+4. Mask zero is pure PyTorch. Times are median CUDA ms. Synthetic inputs only. One ORT error.",
+  "probes": [
+    {
+      "index": 0,
+      "runtime": "trt",
+      "mask": 16,
+      "passed": 3,
+      "fit": 0.016672,
+      "holdout": 0.015515,
+      "native": 111.586,
+      "candidate": 107.417,
+      "qualified": true
+    },
+    {
+      "index": 0,
+      "runtime": "onnx",
+      "mask": 0,
+      "passed": 1,
+      "fit": 0,
+      "holdout": 0,
+      "native": 111.522,
+      "candidate": 111.609,
+      "qualified": false
+    },
+    {
+      "index": 1,
+      "runtime": "trt",
+      "mask": 56,
+      "passed": 8,
+      "fit": 0.015519,
+      "holdout": 0.01662,
+      "native": 111.57,
+      "candidate": 98.78,
+      "qualified": true
+    },
+    {
+      "index": 1,
+      "runtime": "onnx",
+      "mask": 0,
+      "passed": 1,
+      "fit": 0,
+      "holdout": 0,
+      "native": 111.727,
+      "candidate": 111.655,
+      "qualified": false
+    },
+    {
+      "index": 2,
+      "runtime": "trt",
+      "mask": 56,
+      "passed": 8,
+      "fit": 0.019405,
+      "holdout": 0.021065,
+      "native": 131.007,
+      "candidate": 117.714,
+      "qualified": false
+    },
+    {
+      "index": 2,
+      "runtime": "onnx",
+      "error": "RuntimeError"
+    },
+    {
+      "index": 3,
+      "runtime": "trt",
+      "mask": 28,
+      "passed": 18,
+      "fit": 0.016441,
+      "holdout": 0.023285,
+      "native": 111.666,
+      "candidate": 98.537,
+      "qualified": false
+    },
+    {
+      "index": 3,
+      "runtime": "onnx",
+      "mask": 0,
+      "passed": 1,
+      "fit": 0,
+      "holdout": 0,
+      "native": 111.513,
+      "candidate": 111.653,
+      "qualified": false
+    },
+    {
+      "index": 4,
+      "runtime": "trt",
+      "mask": 60,
+      "passed": 20,
+      "fit": 0.019835,
+      "holdout": 0.024541,
+      "native": 130.708,
+      "candidate": 112.476,
+      "qualified": false
+    },
+    {
+      "index": 4,
+      "runtime": "onnx",
+      "mask": 0,
+      "passed": 1,
+      "fit": 0,
+      "holdout": 0,
+      "native": 130.623,
+      "candidate": 130.586,
+      "qualified": false
+    }
+  ]
+}
