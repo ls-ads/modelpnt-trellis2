@@ -28,8 +28,11 @@ class Profile:
     tokens: int = 4096
     stage: int = 0
     part: str = "block"
+    ort_attention: str = "standard"
 
     def __post_init__(self):
+        if self.ort_attention not in ("standard", "fp16", "fp32"):
+            raise ValueError("attention mode")
         if self.part not in ("block", "input", "output", "upsample", "subdivision"):
             raise ValueError("unknown component")
         if not 0 <= self.stage < 4:

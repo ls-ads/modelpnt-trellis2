@@ -91,3 +91,39 @@ python decoder_grid.py /tmp/checkpoint /tmp/stages
 python all_flows.py /tmp/checkpoint /tmp/flow-checks
 python routing.py /tmp/checkpoint /tmp/flow-checks
 ```
+
+## Attention and downstream checks
+
+The current [ordered flow results](results/ordered-flows.json) and
+[decoder checks](results/ordered-decoder.json) supersede earlier runs using
+the default stream. Always use a non-null ordered CUDA stream.
+
+Use --ort-attention fp16 or fp32 on a flow build to emit a separate graph
+with ONNX Runtime's com.microsoft MultiHeadAttention. The standard model.onnx
+remains the TensorRT input. Both use identical weights and input shapes.
+The [single-block search](results/attention.json) and [full FP16 attention
+test](results/fused.json) measure different scopes. Full chains still fail
+the projected-output criterion. Use the native model as the reference.
+
+```sh
+python attention_grid.py /tmp/checkpoint /tmp/attention-test
+python all_flows.py /tmp/checkpoint /tmp/fused-checks fp16
+python latents.py /tmp/checkpoint /tmp/latents.safetensors
+```
+
+Run grid_inputs.py in the [structure decoder repository](https://github.com/ls-ads/modelpnt-trellis-image-large)
+with a trusted FP16 decoder build, decoder snapshot, latent file and a new
+pooled mask file. Then run the following here.
+
+```sh
+python geometry.py /tmp/checkpoint /tmp/pooled.safetensors /tmp/diagnostic
+python compare_geometry.py /tmp/diagnostic
+```
+
+The [three stress cases](results/geometry.json) deliberately emphasize
+pooled-mask disagreement. Small changes upstream can cause large differences
+in final geometry. Even the reference has open and non-manifold edges. These
+tests use only zero image context. They exercise tensorized sparse convolutions
+and flexible dual-grid splitting with explicit neighbors. They do not use the
+native FlexGEMM or o-voxel CUDA kernels or produce a production UV atlas.
+Keep the native structure decoder for geometry-sensitive work.

@@ -138,7 +138,8 @@ def measure(torch, runner, args, count):
 
 
 def benchmark(torch, template, graph, samples, references, profile, record, advance=None):
-    factories = dict(onnx=lambda f: onnx_runner(torch, graph, template, f),
+    ort_graph = graph.with_name(record.get("ort_graph", graph.name))
+    factories = dict(onnx=lambda f: onnx_runner(torch, ort_graph, template, f),
                      trt=lambda f: trt_runner(torch, graph, template, profile, f))
     for key, create in factories.items():
         facts = record[key] = dict(state="build")

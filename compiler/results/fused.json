@@ -1,0 +1,106 @@
+{
+  "model": "TRELLIS.2",
+  "gpu": "A100-SXM4-40GB",
+  "precision": "bf16 with fp16 fused ORT attention",
+  "level": 3,
+  "notes": "Batch one 4096 sites, per-group median CUDA times summed. Code 1 denotes a joint runtime rejection.",
+  "flows": [
+    {
+      "checkpoint": "ckpts/ss_flow_img_dit_1_3B_64_bf16.safetensors",
+      "attention": "fp16",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 113.4673,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 183.0328,
+        "l2": 0.04061318188905716
+      },
+      "trt": {
+        "ms": 88.7992,
+        "l2": 0.0465744249522686
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors",
+      "attention": "fp16",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 112.4198,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 182.1879,
+        "l2": 0.028718410059809685
+      },
+      "trt": {
+        "ms": 91.3767,
+        "l2": 0.04869069531559944
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.safetensors",
+      "attention": "fp16",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 131.4478,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 207.4378,
+        "l2": 0.04965893551707268
+      },
+      "trt": {
+        "ms": 108.6925,
+        "l2": 0.07918456941843033
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.safetensors",
+      "attention": "fp16",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 114.6411,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 182.1962,
+        "l2": 0.021172869950532913
+      },
+      "trt": {
+        "ms": 91.8374,
+        "l2": 0.03267720714211464
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16.safetensors",
+      "attention": "fp16",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [
+        0
+      ],
+      "native": {
+        "ms": 131.2061,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 206.9535,
+        "l2": 0.02164612151682377
+      },
+      "trt": {
+        "ms": 113.8884,
+        "l2": 0.0467100515961647
+      }
+    }
+  ]
+}

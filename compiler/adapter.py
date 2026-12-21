@@ -92,7 +92,21 @@ def load(root, profile):
     if profile.checkpoint.startswith("ckpts/ss_") and n != 4096:
         raise ValueError("dense structure needs the full grid")
 
+    class FusedAttention(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, q, k, v):
+            def heads(x):
+                return x.reshape(x.shape[0], x.shape[1], 12, 128).transpose(1, 2)
+            h = F.scaled_dot_product_attention(heads(q), heads(k), heads(v))
+            return h.transpose(1, 2).flatten(2)
+
+        @staticmethod
+        def symbolic(g, q, k, v):
+            y = g.op("com.microsoft::MultiHeadAttention", q, k, v, num_heads_i=12)
+            return y.setType(q.type())
+
     class Block(nn.Module):
+        fused_ort = None
         def __init__(self, tensors):
             super().__init__()
             self.linears = nn.ModuleDict()
@@ -128,6 +142,12 @@ def load(root, profile):
             q, k = norm(q, "q"), norm(k, "k")
             if phase is not None:
                 q, k = rotate(q), rotate(k)
+            if self.fused_ort:
+                # MHA in ORT 1.21 CUDA supports FP16 and FP32, not BF16.
+                # Retain BF16 projections and evaluate the conversion explicitly.
+                dtype = torch.float16 if self.fused_ort == "fp16" else torch.float32
+                h = FusedAttention.apply(*(arg.flatten(2).to(dtype) for arg in (q, k, v)))
+                return self.linears[prefix+"to_out"](h.to(x.dtype))
             y = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2))
             return self.linears[prefix+"to_out"](y.transpose(1, 2).reshape(b, length, 1536))
 

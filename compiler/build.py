@@ -51,6 +51,19 @@ def build(adapter, root, out, profile, *, prepared=None, advance=None):
                                   input_names=[f"x{i}" for i in range(len(samples[0]))],
                                   output_names=["result"], dynamo=False, external_data=True)
             onnx.checker.check_model(str(graph))
+            if profile.ort_attention != "standard":
+                if profile.checkpoint not in adapter.FILES:
+                    raise ValueError("fused attention requires a transformer")
+                for block in candidate.layers:
+                    block.fused_ort = profile.ort_attention
+                ort_graph = graph.with_name("attention.onnx")
+                with torch.nn.attention.sdpa_kernel(torch.nn.attention.SDPBackend.MATH):
+                    torch.onnx.export(candidate, samples[0], str(ort_graph), opset_version=18,
+                                      input_names=[f"x{i}" for i in range(len(samples[0]))],
+                                      output_names=["result"], dynamo=False, external_data=True,
+                                      custom_opsets={"com.microsoft": 1})
+                onnx.checker.check_model(str(ort_graph))
+                record["ort_graph"] = ort_graph.name
             record["state"] = "benchmark"
             benchmark(torch, references[0], graph, samples, references, profile, record, advance)
             record["state"] = ("pass" if all(record[k]["state"] == "pass" for k in ("onnx","trt"))

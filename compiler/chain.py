@@ -48,8 +48,8 @@ def boundaries(weights, profile):
 
 
 @torch.no_grad()
-def chain(weights, out, batch=1, count=5, level=3, checkpoint=Profile.checkpoint):
-    profile = Profile(checkpoint=checkpoint, batch=batch, count=count, precision="bf16", level=level)
+def chain(weights, out, batch=1, count=5, level=3, checkpoint=Profile.checkpoint, attention="standard"):
+    profile = Profile(checkpoint=checkpoint, ort_attention=attention, batch=batch, count=count, precision="bf16", level=level)
     if 30 % count:
         raise ValueError("segment length must divide 30")
     if out.exists():
@@ -108,4 +108,6 @@ def chain(weights, out, batch=1, count=5, level=3, checkpoint=Profile.checkpoint
 
 
 if __name__ == "__main__":
-    chain(Path(sys.argv[1]), Path(sys.argv[2]), checkpoint=sys.argv[3] if len(sys.argv)>3 else Profile.checkpoint)
+    chain(Path(sys.argv[1]), Path(sys.argv[2]),
+          checkpoint=sys.argv[3] if len(sys.argv)>3 else Profile.checkpoint,
+          attention=sys.argv[4] if len(sys.argv)>4 else "standard")
