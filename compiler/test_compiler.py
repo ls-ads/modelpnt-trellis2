@@ -49,6 +49,23 @@ class Contract(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(torch, ref*float("nan"), ref)
 
+    def test_neighborhood(self):
+        import sparse
+        import torch
+        xyz = torch.tensor([[[0, 0, 0], [0, 0, 1]], [[0, 0, 1], [0, 0, 0]]], device="cuda")
+        indices = sparse.neighborhood(xyz)
+        self.assertEqual(indices[:, :, 13].tolist(), [[0, 1], [0, 1]])
+        self.assertEqual(indices[:, :, 14].tolist(), [[1, 2], [2, 0]])
+        self.assertEqual(indices[:, :, 12].tolist(), [[2, 0], [1, 2]])
+        self.assertEqual(indices[:, :, 0].tolist(), [[2, 2], [2, 2]])
+        with self.assertRaises(ValueError):
+            sparse.neighborhood(xyz*0)
+
+    def test_segments(self):
+        for args in (dict(first=29, count=2), dict(first=-1), dict(stage=4), dict(tokens=0)):
+            with self.assertRaises(ValueError):
+                Profile(**args)
+
     def test_manifest(self):
         definition = json.loads(Path(__file__).with_name("model.json").read_bytes())
         self.assertEqual(definition["revision"], adapter.REVISION)

@@ -26,8 +26,11 @@ class Profile:
     first: int = 0
     count: int = 1
     tokens: int = 4096
+    stage: int = 0
 
     def __post_init__(self):
+        if not 0 <= self.stage < 4:
+            raise ValueError('invalid decoder stage')
         if self.first < 0 or not 1 <= self.count <= 8 or self.first+self.count > 30:
             raise ValueError("invalid block range")
         if not 1 <= self.tokens <= 32768:
@@ -46,6 +49,15 @@ class Profile:
     def verify(self, name, major, minor):
         if self.gpu not in name.replace("-", " ").split() or 10*major+minor != self.sm:
             raise ValueError("wrong GPU for this profile")
+
+    def cache_key(self, torch, version):
+        import subprocess
+        gpu = subprocess.check_output(
+            ["nvidia-smi", "--id=0", "--query-gpu=name,uuid,driver_version", "--format=csv,noheader"],
+            text=True).strip()
+        key = [gpu, torch.version.cuda, version, self.precision, self.level, self.workspace_mib,
+               self.sm, self.tokens, self.batch, self.count, self.stage, self.checkpoint]
+        return hashlib.sha256(json.dumps(key).encode()).hexdigest()
 
     def identity(self, facts):
         data = json.dumps([asdict(self), facts], sort_keys=True, allow_nan=False)

@@ -62,7 +62,13 @@ def trt_runner(torch, graph, output, profile, facts):
         cfg.set_flag(getattr(trt.BuilderFlag, profile.precision.upper()))
     cfg.builder_optimization_level = profile.level
     cfg.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, profile.workspace_mib << 20)
-    cache = cfg.create_timing_cache(b"")
+    # The parent directory is private to one Colab job. No cache is
+    # downloaded, shared between users or reused across driver versions.
+    key = profile.cache_key(torch, trt.__version__)
+    cache_file = graph.parent.parent / (key + ".timing")
+    prior = cache_file.read_bytes() if cache_file.is_file() else b""
+    facts.update(cache_hit=bool(prior), timing_input_sha256=digest(cache_file) if prior else None)
+    cache = cfg.create_timing_cache(prior)
     if not cfg.set_timing_cache(cache, False):
         raise RuntimeError("timing cache")
     plan = builder.build_serialized_network(network, cfg)
@@ -70,7 +76,11 @@ def trt_runner(torch, graph, output, profile, facts):
         raise RuntimeError("TensorRT build failed")
     binary = graph.with_suffix(".engine")
     binary.write_bytes(bytes(plan))
-    graph.with_suffix(".timing").write_bytes(bytes(cfg.get_timing_cache().serialize()))
+    timing = bytes(cfg.get_timing_cache().serialize())
+    graph.with_suffix(".timing").write_bytes(timing)
+    temp = graph.parent/"next.timing"
+    temp.write_bytes(timing)
+    temp.replace(cache_file)
     runtime = trt.Runtime(logger)
     engine = runtime.deserialize_cuda_engine(plan)
     if engine is None:

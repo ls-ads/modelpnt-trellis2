@@ -16,10 +16,11 @@ and time modulation. Reference attention uses the checked Microsoft dense
 block with PyTorch SDPA. For sparse flows this only compares the equal-length
 tensor math. It does not validate upstream sparse packing or sampling.
 
-For structure block zero on A100-SXM4-40GB, the median of 15 CUDA
-measurements was 4.68 ms with native SDPA, 9.77 ms with ONNX Runtime and
-3.72 ms with TensorRT. See [the BF16 measurements](results/structure-block0.json).
-These comparisons use synthetic tensors. No full model is activated.
+Use --checkpoint with a key from sparse.FILES, --stage 0 to 3, --first
+and --count 1 for a shape or texture ConvNeXt block. The profile uses an
+offset-by-offset PyTorch reference and a single gather plus GEMM candidate.
+The reference timing is not native sparse kernel performance. Subdivision,
+mesh extraction, and texture baking remain outside these graphs.
 
 The compiler contains no weights or generated engines. Review the upstream
 terms and adapter before running. Keep inputs and generated artifacts private.
@@ -49,3 +50,16 @@ maximum relative L2 0.02. The report contains compiler versions, input profile,
 source and artifact hashes, build time, and median CUDA time after three
 warmups. These checks do not certify mesh quality or throughput of the pipeline.
 A failed report must never be deployed.
+
+The [BF16 structure measurement](results/structure-block0.json) used
+a single block with SDPA, default inputs and level 5 at revision 57aa336.
+
+The sweep command runs two decoder probes and the first two blocks of each
+flow at TensorRT level 3. Use a fresh, trusted, private directory for output.
+A timing cache can be reused between blocks of the same profile on the same
+device. The cache stores tactic timings. Each block gets its own weights and
+engine. Never load caches or engines from untrusted sources.
+
+```sh
+python sweep.py /tmp/checkpoint /tmp/private-sweep
+```
