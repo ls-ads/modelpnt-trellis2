@@ -1,0 +1,310 @@
+{
+  "source": "ba28422",
+  "hardware": "A100-SXM4-40GB",
+  "precision": "FP16",
+  "level": 3,
+  "conv_batch": 2,
+  "conv_sites": 512,
+  "conv": [
+    {
+      "model": "shape",
+      "stage": 0,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 74.45,
+      "onnx": {
+        "ms": 3.92192,
+        "l2": 0.0009564
+      },
+      "trt": {
+        "ms": 2.76582,
+        "l2": 0.0014616
+      }
+    },
+    {
+      "model": "shape",
+      "stage": 1,
+      "tested": 16,
+      "passed": 16,
+      "elapsed_s": 209.18,
+      "onnx": {
+        "ms": 8.68762,
+        "l2": 0.0007194
+      },
+      "trt": {
+        "ms": 5.70266,
+        "l2": 0.0027773
+      }
+    },
+    {
+      "model": "shape",
+      "stage": 2,
+      "tested": 8,
+      "passed": 8,
+      "elapsed_s": 103.39,
+      "onnx": {
+        "ms": 3.22867,
+        "l2": 0.0008796
+      },
+      "trt": {
+        "ms": 1.76128,
+        "l2": 0.0029372
+      }
+    },
+    {
+      "model": "shape",
+      "stage": 3,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 53.11,
+      "onnx": {
+        "ms": 1.39776,
+        "l2": 0.0006486
+      },
+      "trt": {
+        "ms": 0.70042,
+        "l2": 0.0019723
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 0,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 73.82,
+      "onnx": {
+        "ms": 3.96493,
+        "l2": 0.0006017
+      },
+      "trt": {
+        "ms": 2.78016,
+        "l2": 0.0016976
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 1,
+      "tested": 16,
+      "passed": 16,
+      "elapsed_s": 208.88,
+      "onnx": {
+        "ms": 8.67328,
+        "l2": 0.0007226
+      },
+      "trt": {
+        "ms": 5.7129,
+        "l2": 0.0028878
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 2,
+      "tested": 8,
+      "passed": 8,
+      "elapsed_s": 103.16,
+      "onnx": {
+        "ms": 3.15392,
+        "l2": 0.0006497
+      },
+      "trt": {
+        "ms": 1.79814,
+        "l2": 0.0021645
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 3,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 53.3,
+      "onnx": {
+        "ms": 1.40595,
+        "l2": 0.0003392
+      },
+      "trt": {
+        "ms": 0.75469,
+        "l2": 0.001224
+      }
+    }
+  ],
+  "decoder_batch": 1,
+  "decoder_parents": 256,
+  "stages": [
+    {
+      "id": "0-input-0",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.14234,
+      "ort_l2": 0,
+      "trt": "pass",
+      "trt_ms": 0.0809,
+      "trt_l2": 0
+    },
+    {
+      "id": "0-output-3",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.15565,
+      "ort_l2": 0,
+      "trt": "pass",
+      "trt_ms": 0.09216,
+      "trt_l2": 2e-7
+    },
+    {
+      "id": "0-subdivision-0",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.15053,
+      "ort_l2": 0.000347,
+      "trt": "pass",
+      "trt_ms": 0.09114,
+      "trt_l2": 0.0002974
+    },
+    {
+      "id": "0-subdivision-1",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.1495,
+      "ort_l2": 0.000272,
+      "trt": "pass",
+      "trt_ms": 0.09421,
+      "trt_l2": 0.0003308
+    },
+    {
+      "id": "0-subdivision-2",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.1536,
+      "ort_l2": 0,
+      "trt": "pass",
+      "trt_ms": 0.08602,
+      "trt_l2": 0.0002918
+    },
+    {
+      "id": "0-subdivision-3",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.1495,
+      "ort_l2": 0,
+      "trt": "pass",
+      "trt_ms": 0.08909,
+      "trt_l2": 0.0002952
+    },
+    {
+      "id": "0-upsample-3",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.47821,
+      "ort_l2": 0.0005293,
+      "trt": "pass",
+      "trt_ms": 0.19661,
+      "trt_l2": 0.0009183
+    },
+    {
+      "id": "0-upsample-2",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.45466,
+      "ort_l2": 0.0005839,
+      "trt": "pass",
+      "trt_ms": 0.2345,
+      "trt_l2": 0.0007434
+    },
+    {
+      "id": "0-upsample-1",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.54272,
+      "ort_l2": 0.0006224,
+      "trt": "pass",
+      "trt_ms": 0.33997,
+      "trt_l2": 0.0010915
+    },
+    {
+      "id": "0-upsample-0",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.87347,
+      "ort_l2": 0.0008886,
+      "trt": "pass",
+      "trt_ms": 0.63078,
+      "trt_l2": 0.0026831
+    },
+    {
+      "id": "1-input-0",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.14131,
+      "ort_l2": 0,
+      "trt": "pass",
+      "trt_ms": 0.07987,
+      "trt_l2": 0
+    },
+    {
+      "id": "1-output-3",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.1495,
+      "ort_l2": 1e-7,
+      "trt": "pass",
+      "trt_ms": 0.09114,
+      "trt_l2": 2e-7
+    },
+    {
+      "id": "1-upsample-3",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.44749,
+      "ort_l2": 0.0007967,
+      "trt": "pass",
+      "trt_ms": 0.19661,
+      "trt_l2": 0.0011191
+    },
+    {
+      "id": "1-upsample-2",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.47104,
+      "ort_l2": 0.0007233,
+      "trt": "pass",
+      "trt_ms": 0.24371,
+      "trt_l2": 0.001301
+    },
+    {
+      "id": "1-upsample-1",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.54886,
+      "ort_l2": 0.0007204,
+      "trt": "pass",
+      "trt_ms": 0.3328,
+      "trt_l2": 0.001334
+    },
+    {
+      "id": "1-upsample-0",
+      "code": 0,
+      "state": "pass",
+      "ort": "pass",
+      "ort_ms": 0.8704,
+      "ort_l2": 0.0006704,
+      "trt": "pass",
+      "trt_ms": 0.62566,
+      "trt_l2": 0.0023501
+    }
+  ]
+}
