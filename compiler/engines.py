@@ -135,7 +135,7 @@ def measure(torch, runner, args, count):
     return dict(cuda_median_ms=ms, samples=count, items_per_second=1000*args[0].shape[0]/ms)
 
 
-def benchmark(torch, template, graph, samples, references, profile, record):
+def benchmark(torch, template, graph, samples, references, profile, record, advance=None):
     factories = dict(onnx=lambda f: onnx_runner(torch, graph, template, f),
                      trt=lambda f: trt_runner(torch, graph, template, profile, f))
     for key, create in factories.items():
@@ -149,6 +149,11 @@ def benchmark(torch, template, graph, samples, references, profile, record):
                 facts.update(parity=scores, state="measure")
                 facts.update(measure(torch, runner, samples[0], profile.repeats))
                 ok = all(s["cosine_min"] >= .999 and s["relative_l2_max"] <= .02 for s in scores)
+                # A diagnostic chain measures accumulated drift even for
+                # rejected segments. The report stays rejected in that case.
+                if advance is not None:
+                    facts["state"] = "propagate"
+                    advance(key, runner)
                 facts["state"] = "pass" if ok else "drift"
             finally:
                 del runner

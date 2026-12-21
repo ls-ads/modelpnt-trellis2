@@ -1,0 +1,102 @@
+{
+  "device": "A100-SXM4-40GB",
+  "batch": 1,
+  "tokens": 4096,
+  "precision": "bf16",
+  "level": 3,
+  "description": "One synthetic denoising evaluation. Sums of per-segment median CUDA times exclude projections. Relative L2 includes final projection. Rejected offsets are zero-based.",
+  "profiles": [
+    {
+      "checkpoint": "ckpts/ss_flow_img_dit_1_3B_64_bf16.safetensors",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 112.3142,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 244.7995,
+        "l2": 0.04426444321870804
+      },
+      "trt": {
+        "ms": 94.1005,
+        "l2": 0.0465744249522686
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 112.3205,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 244.517,
+        "l2": 0.04304700344800949
+      },
+      "trt": {
+        "ms": 89.8602,
+        "l2": 0.04869069531559944
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.safetensors",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 131.4529,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 335.6637,
+        "l2": 0.07430701702833176
+      },
+      "trt": {
+        "ms": 106.3393,
+        "l2": 0.07918456941843033
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.safetensors",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [],
+      "native": {
+        "ms": 112.3278,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 245.296,
+        "l2": 0.027656931430101395
+      },
+      "trt": {
+        "ms": 87.6514,
+        "l2": 0.03267720714211464
+      }
+    },
+    {
+      "checkpoint": "ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16.safetensors",
+      "code": 1,
+      "blocks": 30,
+      "rejected": [
+        0
+      ],
+      "native": {
+        "ms": 132.142,
+        "l2": null
+      },
+      "onnx": {
+        "ms": 336.3907,
+        "l2": 0.029939640313386917
+      },
+      "trt": {
+        "ms": 111.4154,
+        "l2": 0.0467100515961647
+      }
+    }
+  ]
+}

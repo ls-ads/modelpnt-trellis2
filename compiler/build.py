@@ -11,7 +11,7 @@ from engines import benchmark, compare, measure
 from profiles import Profile, digest
 
 
-def build(adapter, root, out, profile):
+def build(adapter, root, out, profile, *, prepared=None, advance=None):
     import torch
     import onnx
 
@@ -21,7 +21,7 @@ def build(adapter, root, out, profile):
     torch.backends.cudnn.allow_tf32 = False
     driver = subprocess.check_output(["nvidia-smi", "--id=0", "--query-gpu=driver_version",
                                       "--format=csv,noheader"], text=True).strip()
-    facts = dict(model=adapter.MODEL, revision=adapter.REVISION,
+    facts = dict(fixtures="propagated" if prepared is not None else "isolated", model=adapter.MODEL, revision=adapter.REVISION,
                  gpu=gpu.name, driver=driver, cuda=torch.version.cuda, torch=torch.__version__,
                  python=platform.python_version(), onnx=onnx.__version__,
                  ort=version("onnxruntime-gpu"), trt=version("tensorrt-cu12-bindings"),
@@ -33,7 +33,7 @@ def build(adapter, root, out, profile):
     try:
         with torch.no_grad():
             torch.manual_seed(42)
-            model, samples = adapter.load(root, profile)
+            model, samples = prepared if prepared is not None else adapter.load(root, profile)
             model.eval().cuda()
             if len(samples) < 2 or any(args[0].shape[0] != profile.batch for args in samples):
                 raise ValueError("need multiple representative batches")
@@ -52,7 +52,7 @@ def build(adapter, root, out, profile):
                                   output_names=["result"], dynamo=False, external_data=True)
             onnx.checker.check_model(str(graph))
             record["state"] = "benchmark"
-            benchmark(torch, references[0], graph, samples, references, profile, record)
+            benchmark(torch, references[0], graph, samples, references, profile, record, advance)
             record["state"] = ("pass" if all(record[k]["state"] == "pass" for k in ("onnx","trt"))
                                else "rejected")
     except Exception as exc:
@@ -62,7 +62,8 @@ def build(adapter, root, out, profile):
         record["files"] = {p.name: digest(p) for p in sorted(folder.iterdir()) if p.is_file()}
         (folder/"report.json").write_text(json.dumps(record, indent=2, allow_nan=False), encoding="utf8")
         print(json.dumps(record, allow_nan=False), flush=True)
-    if record["state"] != "pass":
+    if record["state"] != "pass" and (
+            advance is None or any(record[k]["state"] == "error" for k in ("onnx", "trt"))):
         raise RuntimeError("candidate rejected")
     return record
 
