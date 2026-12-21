@@ -75,8 +75,10 @@ def load(path, profile):
             return (x+self.mlp(self.norm(y.float()).to(x.dtype))).float()
 
     def sample():
-        coords = torch.randperm(64**3, device="cuda")[:profile.tokens]
-        coords = torch.stack((coords//4096, coords//64%64, coords%64), -1)
+        coords = torch.arange(profile.tokens, device="cuda")
+        # A shuffled connected slab exercises off-center kernel coefficients.
+        coords = coords[torch.randperm(profile.tokens, device="cuda")]
+        coords = torch.stack((coords//256, coords//16%16, coords%16), -1)
         grid = coords.unsqueeze(0).expand(profile.batch, -1, -1)
         return torch.randn(profile.batch, profile.tokens, channels, device="cuda"), neighborhood(grid)
     return SparseBlock(), [sample(), sample()]

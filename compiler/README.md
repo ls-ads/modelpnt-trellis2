@@ -19,8 +19,10 @@ tensor math. It does not validate upstream sparse packing or sampling.
 Use --checkpoint with a key from sparse.FILES, --stage 0 to 3, --first
 and --count 1 for a shape or texture ConvNeXt block. The profile uses an
 offset-by-offset PyTorch reference and a single gather plus GEMM candidate.
-The reference timing is not native sparse kernel performance. Subdivision,
-mesh extraction, and texture baking remain outside these graphs.
+The reference timing is not native sparse kernel performance. Use --part input, output, subdivision (shape only) or upsample to build
+the other decoder stages. The upsampling test uses three chosen children
+per site. Assemble child indices from the actual subdivision mask before
+real inference. Mesh extraction and texture baking remain outside the graphs.
 
 The compiler contains no weights or generated engines. Review the upstream
 terms and adapter before running. Keep inputs and generated artifacts private.
@@ -51,9 +53,6 @@ source and artifact hashes, build time, and median CUDA time after three
 warmups. These checks do not certify mesh quality or throughput of the pipeline.
 A failed report must never be deployed.
 
-The [BF16 structure measurement](results/structure-block0.json) used
-a single block with SDPA, default inputs and level 5 at revision 57aa336.
-
 The sweep command runs two decoder probes and the first two blocks of each
 flow at TensorRT level 3. Use a fresh, trusted, private directory for output.
 A timing cache can be reused between blocks of the same profile on the same
@@ -62,4 +61,33 @@ engine. Never load caches or engines from untrusted sources.
 
 ```sh
 python sweep.py /tmp/checkpoint /tmp/private-sweep
+```
+
+## What has been checked
+
+- [Connected voxel grids](results/conv.json) cover all 32 blocks per
+  decoder at batch two. Each input has 512 sites in shuffled order.
+- [Decoder stages](results/decoder-stages.json) cover the projections,
+  shape subdivision heads and upsampling with known child indices.
+  The initial export inferred incompatible reshape dimensions. The
+  current export uses explicit channel widths and flattened row indices.
+- [Flow results](results/a100-flows.json) measure independent synthetic
+  trajectories through 30 blocks with native input and output projections.
+  All five fully compiled flows failed the final numerical criterion.
+  No tested route has end-to-end image or mesh qualification.
+- [Mixed routes](results/routes-margin.json) reserve a calibration margin
+  and test selected substitutions on four new inputs. A selected bit
+  identifies a five-block group. These are research measurements.
+
+Run from this directory using the verified local snapshots. Use private,
+new output directories. The full flow test deliberately exits nonzero on
+excessive drift. Inspect the reports before testing any saved segments.
+The routing check only accepts trusted build folders, loads GPU executables
+and never promotes a candidate.
+
+```sh
+python conv_grid.py /tmp/checkpoint /tmp/conv
+python decoder_grid.py /tmp/checkpoint /tmp/stages
+python all_flows.py /tmp/checkpoint /tmp/flow-checks
+python routing.py /tmp/checkpoint /tmp/flow-checks
 ```

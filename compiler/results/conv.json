@@ -1,0 +1,130 @@
+{
+  "device": "A100-SXM4-40GB",
+  "precision": "fp16",
+  "level": 3,
+  "batch": 2,
+  "sites": 512,
+  "description": "connected site probe, per-stage sum of per-block CUDA medians, worst relative L2 against offset reference",
+  "rows": [
+    {
+      "model": "shape",
+      "stage": 0,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 69.88,
+      "onnx": {
+        "ms": 4.00704,
+        "l2": 0.0009564
+      },
+      "trt": {
+        "ms": 2.76787,
+        "l2": 0.00095
+      }
+    },
+    {
+      "model": "shape",
+      "stage": 1,
+      "tested": 16,
+      "passed": 16,
+      "elapsed_s": 198.46,
+      "onnx": {
+        "ms": 9.1879,
+        "l2": 0.0007194
+      },
+      "trt": {
+        "ms": 5.68218,
+        "l2": 0.0027773
+      }
+    },
+    {
+      "model": "shape",
+      "stage": 2,
+      "tested": 8,
+      "passed": 8,
+      "elapsed_s": 97.41,
+      "onnx": {
+        "ms": 3.35565,
+        "l2": 0.0008796
+      },
+      "trt": {
+        "ms": 1.76333,
+        "l2": 0.0031699
+      }
+    },
+    {
+      "model": "shape",
+      "stage": 3,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 50.56,
+      "onnx": {
+        "ms": 1.49789,
+        "l2": 0.0006486
+      },
+      "trt": {
+        "ms": 0.71885,
+        "l2": 0.0023193
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 0,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 70.22,
+      "onnx": {
+        "ms": 4.17882,
+        "l2": 0.0006017
+      },
+      "trt": {
+        "ms": 2.74739,
+        "l2": 0.0011301
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 1,
+      "tested": 16,
+      "passed": 16,
+      "elapsed_s": 198.13,
+      "onnx": {
+        "ms": 9.40909,
+        "l2": 0.0007226
+      },
+      "trt": {
+        "ms": 5.6361,
+        "l2": 0.0028878
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 2,
+      "tested": 8,
+      "passed": 8,
+      "elapsed_s": 97.33,
+      "onnx": {
+        "ms": 3.36022,
+        "l2": 0.0006497
+      },
+      "trt": {
+        "ms": 1.76947,
+        "l2": 0.0021645
+      }
+    },
+    {
+      "model": "tex",
+      "stage": 3,
+      "tested": 4,
+      "passed": 4,
+      "elapsed_s": 50.39,
+      "onnx": {
+        "ms": 1.52566,
+        "l2": 0.0003392
+      },
+      "trt": {
+        "ms": 0.6953,
+        "l2": 0.0016357
+      }
+    }
+  ]
+}

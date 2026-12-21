@@ -61,6 +61,19 @@ class Contract(unittest.TestCase):
         with self.assertRaises(ValueError):
             sparse.neighborhood(xyz*0)
 
+    def test_children(self):
+        import expand
+        import torch
+        xyz = torch.tensor([[[0, 1, 2], [3, 4, 5]]], device="cuda")
+        flags = torch.zeros(1, 2, 8, dtype=torch.bool, device="cuda")
+        flags[0, 0, [1, 4]] = True
+        flags[0, 1, 7] = True
+        rows, coords = expand.child_table(xyz, flags)
+        self.assertEqual(rows.tolist(), [[1, 4, 15]])
+        self.assertEqual(coords.tolist(), [[[1, 2, 4], [0, 2, 5], [7, 9, 11]]])
+        with self.assertRaises(ValueError):
+            expand.child_table(xyz, flags & False)
+
     def test_segments(self):
         for args in (dict(first=29, count=2), dict(first=-1), dict(stage=4), dict(tokens=0)):
             with self.assertRaises(ValueError):

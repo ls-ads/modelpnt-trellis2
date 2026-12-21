@@ -1,6 +1,7 @@
 """Fixed-length block groups for structure, shape and texture flows."""
 from profiles import verify_file
 import sparse
+import expand
 
 MODEL = "microsoft/TRELLIS.2-4B"
 REVISION = "af44b45f2e35a493886929c6d786e563ec68364d"
@@ -82,7 +83,11 @@ def load(root, profile):
     expected = pins[profile.checkpoint]
     path = verify_file(root/profile.checkpoint, expected)
     if profile.checkpoint in sparse.FILES:
+        if profile.part != "block":
+            return expand.load(path, profile)
         return sparse.load(path, profile)
+    if profile.part != "block":
+        raise ValueError("decoder component needs a decoder checkpoint")
     n = profile.tokens
     if profile.checkpoint.startswith("ckpts/ss_") and n != 4096:
         raise ValueError("dense structure needs the full grid")
@@ -197,6 +202,8 @@ def convert(model, profile):
     import torch
     dtype = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}[profile.precision]
     if profile.checkpoint in sparse.FILES:
+        if profile.part != "block":
+            return expand.convert(model, dtype)
         return sparse.convert(model, dtype)
     model = model.candidate().eval().cuda()
     for layer in model.layers:

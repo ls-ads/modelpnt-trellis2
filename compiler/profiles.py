@@ -27,8 +27,11 @@ class Profile:
     count: int = 1
     tokens: int = 4096
     stage: int = 0
+    part: str = "block"
 
     def __post_init__(self):
+        if self.part not in ("block", "input", "output", "upsample", "subdivision"):
+            raise ValueError("unknown component")
         if not 0 <= self.stage < 4:
             raise ValueError('invalid decoder stage')
         if self.first < 0 or not 1 <= self.count <= 8 or self.first+self.count > 30:
@@ -56,7 +59,7 @@ class Profile:
             ["nvidia-smi", "--id=0", "--query-gpu=name,uuid,driver_version", "--format=csv,noheader"],
             text=True).strip()
         key = [gpu, torch.version.cuda, version, self.precision, self.level, self.workspace_mib,
-               self.sm, self.tokens, self.batch, self.count, self.stage, self.checkpoint]
+               self.sm, self.tokens, self.batch, self.count, self.stage, self.part, self.checkpoint]
         return hashlib.sha256(json.dumps(key).encode()).hexdigest()
 
     def identity(self, facts):
