@@ -1,0 +1,176 @@
+{
+  "device": "A100-SXM4-40GB",
+  "test": "Compare native complex rotation with a fused ORT interleaved operator. Projections BF16. Single full flow with two synthetic inputs and measured FP16 or FP32 attention. No accepted full ORT profiles.",
+  "rows": [
+    {
+      "model": "ckpts/ss_flow_img_dit_1_3B_64_bf16.safetensors",
+      "mode": "fp16",
+      "ms": {
+        "native": 129.577,
+        "converted": 112.057,
+        "ort": 176.374
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.04079850763082504,
+        "cosine": 0.9991748332977295
+      }
+    },
+    {
+      "model": "ckpts/ss_flow_img_dit_1_3B_64_bf16.safetensors",
+      "mode": "fp32",
+      "ms": {
+        "native": 125.786,
+        "converted": 112.046,
+        "ort": 302.764
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.04062575101852417,
+        "cosine": 0.9991827011108398
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors",
+      "mode": "fp16",
+      "ms": {
+        "native": 124.708,
+        "converted": 112.1,
+        "ort": 184.927
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.028743606060743332,
+        "cosine": 0.9995871782302856
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors",
+      "mode": "fp32",
+      "ms": {
+        "native": 125.548,
+        "converted": 112.11,
+        "ort": 302.566
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.02799232304096222,
+        "cosine": 0.9996085166931152
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.safetensors",
+      "mode": "fp16",
+      "ms": {
+        "native": 139.378,
+        "converted": 131.138,
+        "ort": 200.492
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.05059048905968666,
+        "cosine": 0.9987220168113708
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.safetensors",
+      "mode": "fp32",
+      "ms": {
+        "native": 141.478,
+        "converted": 131.173,
+        "ort": 405.844
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.048666078597307205,
+        "cosine": 0.9988154172897339
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.safetensors",
+      "mode": "fp16",
+      "ms": {
+        "native": 115.141,
+        "converted": 112.158,
+        "ort": 171.204
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999998807907104
+      },
+      "ort": {
+        "worst_l2": 0.021114829927682877,
+        "cosine": 0.9997773766517639
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.safetensors",
+      "mode": "fp32",
+      "ms": {
+        "native": 119.622,
+        "converted": 112.081,
+        "ort": 301.981
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999998807907104
+      },
+      "ort": {
+        "worst_l2": 0.020822102203965187,
+        "cosine": 0.9997833371162415
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16.safetensors",
+      "mode": "fp16",
+      "ms": {
+        "native": 153.314,
+        "converted": 131.073,
+        "ort": 196.081
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.021559419110417366,
+        "cosine": 0.9997676610946655
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16.safetensors",
+      "mode": "fp32",
+      "ms": {
+        "native": 138.39,
+        "converted": 131.042,
+        "ort": 405.679
+      },
+      "converted": {
+        "worst_l2": 0,
+        "cosine": 0.9999999403953552
+      },
+      "ort": {
+        "worst_l2": 0.02160225436091423,
+        "cosine": 0.9997667074203491
+      }
+    }
+  ]
+}

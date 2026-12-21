@@ -1,0 +1,67 @@
+{
+  "device": "A100-SXM4-40GB",
+  "reference": "complex multiplication",
+  "counts": "components unequal to native real/imaginary output before and after rounding",
+  "r": [
+    {
+      "dtype": "torch.bfloat16",
+      "axis": 0,
+      "pairs": 3145728,
+      "fp32": [
+        795011,
+        795011,
+        795011
+      ],
+      "rounded": [
+        63,
+        63,
+        63
+      ]
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "axis": 1,
+      "pairs": 3145728,
+      "fp32": [
+        727381,
+        727381,
+        727381
+      ],
+      "rounded": [
+        63,
+        63,
+        63
+      ]
+    },
+    {
+      "dtype": "torch.float16",
+      "axis": 0,
+      "pairs": 3145728,
+      "fp32": [
+        807443,
+        807443,
+        807443
+      ],
+      "rounded": [
+        394,
+        394,
+        394
+      ]
+    },
+    {
+      "dtype": "torch.float16",
+      "axis": 1,
+      "pairs": 3145728,
+      "fp32": [
+        739006,
+        739006,
+        739006
+      ],
+      "rounded": [
+        374,
+        374,
+        374
+      ]
+    }
+  ]
+}

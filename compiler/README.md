@@ -127,3 +127,38 @@ tests use only zero image context. They exercise tensorized sparse convolutions
 and flexible dual-grid splitting with explicit neighbors. They do not use the
 native FlexGEMM or o-voxel CUDA kernels or produce a production UV atlas.
 Keep the native structure decoder for geometry-sensitive work.
+
+## Precision and trajectory experiments
+
+The [pre-export comparison](results/precision.json) found drift in the
+real-valued rotary rewrite. [Matching complex multiplication](results/rotation.json)
+recovered zero relative L2 on the two PyTorch fixtures for every tower.
+The exported ORT graphs still exceeded 2% across the five flows. No full
+compiled tower is selected. The process exiting normally for these
+diagnostic scripts indicates that the measurements completed.
+
+```sh
+python rotation_rounding.py
+python precision.py /tmp/checkpoint
+python rotation_grid.py /tmp/checkpoint
+python trajectory.py /tmp/checkpoint /tmp/pooled.safetensors /tmp/path20 20
+```
+
+The [12-step run](results/trajectories.json) keeps the native mask and
+compiles shape blocks 20 through 24 and texture blocks 15 through 24 at
+the actual site count. Repeat with indices 1 and 8 and new output paths.
+For each index, both backends use the same seeds and data. CUDA timings
+sum the blocks in steps 2 through 12. They exclude denoising projections,
+compilation, geometry extraction, and all other pipeline operations.
+
+| Sites | TensorRT time change | ORT time change | TensorRT final cell IoU | ORT final cell IoU |
+| ---: | ---: | ---: | ---: | ---: |
+| 930 | -21.2% | -1.0% | 0.9864 | 0.9877 |
+| 1008 | -20.1% | +0.8% | 0.9779 | 0.9849 |
+| 3744 | -3.4% | +15.7% | 0.9899 | 0.9918 |
+
+These are three selected unconditional examples. Preserve the native path
+for exact occupancy and topology. No image-conditioned comparison, UV
+baking, or deployment is implied. Use the modelpnt Colab launcher at
+[tools/colab_compile](https://github.com/ls-ads/modelpnt/tree/codex/trellis-worker/tools/colab_compile)
+to reproduce the component experiments with a local ledger.

@@ -92,6 +92,19 @@ def load(root, profile):
     if profile.checkpoint.startswith("ckpts/ss_") and n != 4096:
         raise ValueError("dense structure needs the full grid")
 
+    class InterleavedRotary(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, x, position, cos, sin):
+            flat = x.reshape(x.shape[0], x.shape[1], 12, 64, 2)
+            rotated = torch.view_as_complex(flat)*torch.complex(cos, sin)[None, :, None, :]
+            return torch.view_as_real(rotated).flatten(2)
+
+        @staticmethod
+        def symbolic(g, x, position, cos, sin):
+            y = g.op("com.microsoft::RotaryEmbedding", x, position, cos, sin,
+                     num_heads_i=12, rotary_embedding_dim_i=128, interleaved_i=1)
+            return y.setType(x.type())
+
     class FusedAttention(torch.autograd.Function):
         @staticmethod
         def forward(ctx, q, k, v):
@@ -107,6 +120,7 @@ def load(root, profile):
 
     class Block(nn.Module):
         fused_ort = None
+        native_rotary = False
         def __init__(self, tensors):
             super().__init__()
             self.linears = nn.ModuleDict()
@@ -136,6 +150,11 @@ def load(root, profile):
 
             def rotate(t):
                 cos, sin = phase
+                if self.native_rotary:
+                    position = torch.zeros(1, device=t.device, dtype=torch.int64)
+                    x = InterleavedRotary.apply(t.float().flatten(2), position,
+                                                cos.reshape(length, 64), sin.reshape(length, 64))
+                    return x.reshape(b, length, 12, 128).to(t.dtype)
                 real, imag = t.float().reshape(b, length, 12, 64, 2).unbind(-1)
                 return torch.stack((real*cos-imag*sin, real*sin+imag*cos), -1).flatten(-2).to(x.dtype)
 
