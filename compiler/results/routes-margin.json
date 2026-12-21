@@ -1,0 +1,88 @@
+{
+  "seed_train": [
+    7331,
+    181
+  ],
+  "seed_holdout": [
+    3820,
+    858,
+    724,
+    919
+  ],
+  "order": [
+    "structure",
+    "texture-512",
+    "texture-1024",
+    "shape-512",
+    "shape-1024"
+  ],
+  "description": "Calibration relative L2 ceiling 0.012, holdout ceiling 0.02. Bit i selects compiled blocks 5*i through 5*i+4. Mask zero is pure PyTorch. Times are median CUDA ms. Synthetic inputs only. ORT 1024 texture rerun.",
+  "probes": [
+    {
+      "index": 0,
+      "runtime": "trt",
+      "mask": 0,
+      "passed": 1,
+      "fit": 0,
+      "holdout": 0,
+      "native": 111.645,
+      "candidate": 111.635,
+      "qualified": false
+    },
+    {
+      "index": 1,
+      "runtime": "trt",
+      "mask": 24,
+      "passed": 4,
+      "fit": 0.011427,
+      "holdout": 0.012716,
+      "native": 111.646,
+      "candidate": 103.244,
+      "qualified": true
+    },
+    {
+      "index": 2,
+      "runtime": "trt",
+      "mask": 0,
+      "passed": 1,
+      "fit": 0,
+      "holdout": 0,
+      "native": 130.992,
+      "candidate": 131.036,
+      "qualified": false
+    },
+    {
+      "index": 2,
+      "runtime": "onnx",
+      "mask": 0,
+      "passed": 1,
+      "fit": 0,
+      "holdout": 0,
+      "native": 130.921,
+      "candidate": 130.916,
+      "qualified": false
+    },
+    {
+      "index": 3,
+      "runtime": "trt",
+      "mask": 16,
+      "passed": 2,
+      "fit": 0.011964,
+      "holdout": 0.013242,
+      "native": 111.506,
+      "candidate": 107.338,
+      "qualified": true
+    },
+    {
+      "index": 4,
+      "runtime": "trt",
+      "mask": 16,
+      "passed": 2,
+      "fit": 0.011351,
+      "holdout": 0.01174,
+      "native": 130.697,
+      "candidate": 126.166,
+      "qualified": true
+    }
+  ]
+}

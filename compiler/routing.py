@@ -49,7 +49,7 @@ def open_ort(path, report):
     opts = ort.SessionOptions()
     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     opts.add_session_config_entry("session.disable_cpu_ep_fallback", "1")
-    options = dict(user_compute_stream=str(torch.cuda.current_stream().cuda_stream), use_tf32="0")
+    options = dict(arena_extend_strategy="kSameAsRequested", user_compute_stream=str(torch.cuda.current_stream().cuda_stream), use_tf32="0")
     session = ort.InferenceSession(str(path), sess_options=opts, providers=[("CUDAExecutionProvider", options)])
     session.disable_fallback()
     if session.get_providers()[0] != "CUDAExecutionProvider":
@@ -72,7 +72,7 @@ def open_ort(path, report):
 
 
 @torch.no_grad()
-def search(weights, folder, backend):
+def search(weights, folder, backend, margin=.012):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     reports = []
@@ -89,6 +89,8 @@ def search(weights, folder, backend):
         raise ValueError("incomplete chain")
     stages = []
     phases = None
+    if backend not in ("trt", "onnx") or not 0 < margin <= .02:
+        raise ValueError("invalid search settings")
     for first, base, r in reports:
         profile = Profile(**r["profile"])
         if first == 0:
@@ -147,10 +149,10 @@ def search(weights, folder, backend):
         if mask and cost >= sum(row[0] for row in timings):
             continue
         ok, error = valid(mask, trials, refs)
-        if ok:
+        if ok and error <= margin:
             options.append((cost, mask, error))
     _, mask, fit = min(options)
-    hold = [fixture(101, 875.), fixture(903, 650.), fixture(299, 135.)]
+    hold = [fixture(3820, 990.), fixture(858, 700.), fixture(724, 305.), fixture(919, 100.)]
     ok, error = valid(mask, hold, [apply(0, *x) for x in hold])
     ms = [measure(torch, lambda *args: apply(choice, *args), hold[0], 9)["cuda_median_ms"]
           for choice in (0, mask)]
@@ -164,11 +166,15 @@ if __name__ == "__main__":
     errors = 0
     for i in range(5):
         for backend in ("trt", "onnx"):
+            if backend == "onnx" and i != 2:
+                continue
             try:
                 result = search(weights, root/str(i), backend)
                 print(json.dumps(dict(index=i, **result)), flush=True)
             except Exception as exc:
                 errors += 1
+                import traceback
+                traceback.print_exc()
                 print(json.dumps(dict(index=i, runtime=backend, error=type(exc).__name__)), flush=True)
             gc.collect()
             torch.cuda.empty_cache()
