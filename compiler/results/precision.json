@@ -1,0 +1,86 @@
+{
+  "device": "A100-SXM4-40GB",
+  "description": "Full chain. Converted uses PyTorch on the export-oriented implementation. fp32 uses ORT MultiHeadAttention with FP32 QKV. All other transformer projections stay BF16. Reported ms sum six 5-block CUDA medians.",
+  "rows": [
+    {
+      "model": "ckpts/ss_flow_img_dit_1_3B_64_bf16.safetensors",
+      "ms": {
+        "native": 119.259,
+        "converted": 125.531,
+        "fp32": 312.705
+      },
+      "converted": {
+        "worst_l2": 0.020875053480267525,
+        "cosine": 0.9997820258140564
+      },
+      "fp32": {
+        "worst_l2": 0.04094881936907768,
+        "cosine": 0.9991681575775146
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors",
+      "ms": {
+        "native": 126.722,
+        "converted": 125.359,
+        "fp32": 312.425
+      },
+      "converted": {
+        "worst_l2": 0.022849004715681076,
+        "cosine": 0.9997390508651733
+      },
+      "fp32": {
+        "worst_l2": 0.028425144031643867,
+        "cosine": 0.9995967149734497
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.safetensors",
+      "ms": {
+        "native": 141.288,
+        "converted": 144.548,
+        "fp32": 415.88
+      },
+      "converted": {
+        "worst_l2": 0.041366733610630035,
+        "cosine": 0.9991559386253357
+      },
+      "fp32": {
+        "worst_l2": 0.047929853200912476,
+        "cosine": 0.9988507628440857
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.safetensors",
+      "ms": {
+        "native": 118.496,
+        "converted": 125.316,
+        "fp32": 312.312
+      },
+      "converted": {
+        "worst_l2": 0.015770811587572098,
+        "cosine": 0.9998756647109985
+      },
+      "fp32": {
+        "worst_l2": 0.021005837246775627,
+        "cosine": 0.9997798204421997
+      }
+    },
+    {
+      "model": "ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16.safetensors",
+      "ms": {
+        "native": 140.962,
+        "converted": 144.552,
+        "fp32": 415.796
+      },
+      "converted": {
+        "worst_l2": 0.016882505267858505,
+        "cosine": 0.999857485294342
+      },
+      "fp32": {
+        "worst_l2": 0.021621372550725937,
+        "cosine": 0.9997662305831909
+      }
+    }
+  ]
+}
