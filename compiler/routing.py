@@ -8,7 +8,7 @@ import torch
 
 import adapter
 from chain import boundaries
-from engines import compare, measure
+from engines import explicit_stream, compare, measure
 from profiles import Profile, verify_file
 
 
@@ -166,10 +166,9 @@ if __name__ == "__main__":
     errors = 0
     for i in range(5):
         for backend in ("trt", "onnx"):
-            if backend == "onnx" and i != 2:
-                continue
             try:
-                result = search(weights, root/str(i), backend)
+                with explicit_stream(torch):
+                    result = search(weights, root/str(i), backend)
                 print(json.dumps(dict(index=i, **result)), flush=True)
             except Exception as exc:
                 errors += 1

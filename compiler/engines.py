@@ -11,6 +11,8 @@ def onnx_runner(torch, graph, output, facts):
     import onnxruntime as ort
 
     stream = torch.cuda.current_stream()
+    if not stream.cuda_stream:
+        raise RuntimeError("ORT requires an explicit CUDA stream")
     device = torch.cuda.current_device()
     opts = ort.SessionOptions()
     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
@@ -160,3 +162,21 @@ def benchmark(torch, template, graph, samples, references, profile, record, adva
         except Exception as exc:
             facts.update(failed_at=facts["state"], state="error", error=type(exc).__name__)
         torch.cuda.empty_cache()
+
+
+def explicit_stream(torch):
+    """Enter a non-null CUDA stream, preserving caller ordering."""
+    from contextlib import contextmanager
+
+    @contextmanager
+    def ordered():
+        caller = torch.cuda.current_stream()
+        stream = caller if caller.cuda_stream else torch.cuda.Stream()
+        stream.wait_stream(caller)
+        try:
+            with torch.cuda.stream(stream):
+                yield
+        finally:
+            caller.wait_stream(stream)
+
+    return ordered()

@@ -7,7 +7,7 @@ from pathlib import Path
 import platform
 import subprocess
 
-from engines import benchmark, compare, measure
+from engines import explicit_stream, benchmark, compare, measure
 from profiles import Profile, digest
 
 
@@ -31,7 +31,7 @@ def build(adapter, root, out, profile, *, prepared=None, advance=None):
     record = dict(profile=asdict(profile), provenance=facts, state="load")
     graph = folder/"model.onnx"
     try:
-        with torch.no_grad():
+        with explicit_stream(torch), torch.no_grad():
             torch.manual_seed(42)
             model, samples = prepared if prepared is not None else adapter.load(root, profile)
             model.eval().cuda()
