@@ -152,11 +152,11 @@ def load(root, profile):
                 cos, sin = phase
                 if self.native_rotary:
                     position = torch.zeros(1, device=t.device, dtype=torch.int64)
-                    x = InterleavedRotary.apply(t.float().flatten(2), position,
+                    rotated = InterleavedRotary.apply(t.float().flatten(2), position,
                                                 cos.reshape(length, 64), sin.reshape(length, 64))
-                    return x.reshape(b, length, 12, 128).to(t.dtype)
+                    return rotated.reshape(b, length, 12, 128).to(t.dtype)
                 real, imag = t.float().reshape(b, length, 12, 64, 2).unbind(-1)
-                return torch.stack((real*cos-imag*sin, real*sin+imag*cos), -1).flatten(-2).to(x.dtype)
+                return torch.stack((real*cos-imag*sin, real*sin+imag*cos), -1).flatten(-2).to(t.dtype)
 
             q, k = norm(q, "q"), norm(k, "k")
             if phase is not None:

@@ -51,10 +51,11 @@ def main(action, weights, root, scratch):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     features = load_file(str(root/"features.safetensors"))
-    if set(features) != {"native", "onnx", "trt"} or any(
+    expected = {"native"} if action == "nativephoto" else {"native", "onnx", "trt"}
+    if set(features) != expected or any(
             x.shape != (2,1029,1024) or not torch.isfinite(x).all() for x in features.values()):
         raise ValueError("incomplete matched features")
-    if action == "guided":
+    if action in ("guided", "nativephoto"):
         structure(weights, features, root/"photo-latents.safetensors")
     elif action in ("meshes", "fixedmeshes"):
         geometry.run(weights, root/"photo-masks.safetensors", scratch, features, fixed=action == "fixedmeshes")

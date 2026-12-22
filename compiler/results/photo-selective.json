@@ -1,0 +1,279 @@
+{
+  "device": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.6.0+cu124",
+  "onnxruntime": "1.21.0",
+  "tensorrt": "10.9.0.34",
+  "precision": "BF16 with FP16 fused ONNX attention, builder level 3, 4096 MiB workspace",
+  "images": [
+    "dog1.jpg",
+    "pottery.jpg"
+  ],
+  "source": "pytorch/vision@4174d08e42fb04453a373a1208bb086913347adf/gallery/assets",
+  "description": "Native mask, native DINOv3 features and single-item PyTorch occupancy for all branches. Euler 12 steps. Runs are CUDA milliseconds summed over transformer groups after excluding the first evaluation. Timings are medians of three rotations. All three repetitions must return identical latent tensors within a backend. Skipped entries mean native fallback per five-block group. The mesh and material evaluation uses a diagnostic sparse decoder, not the production exporter.",
+  "cases": [
+    {
+      "backend": "trt",
+      "timings": {
+        "shape": {
+          "native": 1107.1621,
+          "trt": 971.3193,
+          "onnx": 1131.9921
+        },
+        "tex": {
+          "native": 631.5776,
+          "trt": 464.4731,
+          "onnx": 627.9383
+        }
+      },
+      "skipped": [],
+      "index": 0,
+      "count": 1120,
+      "cell_iou": 0.999993,
+      "face_change": 12,
+      "displacement_voxels_p95": 0.00173,
+      "rgb_mae": 0.00154,
+      "material_mae": 0.001034,
+      "runs": {
+        "shape": [
+          {
+            "native": 1128.1091,
+            "trt": 975.3354,
+            "onnx": 1134.6545
+          },
+          {
+            "native": 1106.9061,
+            "trt": 949.932,
+            "onnx": 1131.9921
+          },
+          {
+            "native": 1107.1621,
+            "trt": 971.3193,
+            "onnx": 1129.5078
+          }
+        ],
+        "tex": [
+          {
+            "native": 634.8349,
+            "trt": 530.8027,
+            "onnx": 629.4845
+          },
+          {
+            "native": 631.5776,
+            "trt": 464.4731,
+            "onnx": 617.5334
+          },
+          {
+            "native": 620.417,
+            "trt": 458.6363,
+            "onnx": 627.9383
+          }
+        ]
+      },
+      "calls": {
+        "shape": 20,
+        "tex": 11
+      },
+      "route": "selective",
+      "shape_l2": 0.0053223296999931335,
+      "tex_l2": 0.010373407043516636
+    },
+    {
+      "backend": "onnx",
+      "timings": {
+        "shape": {
+          "native": 1107.1621,
+          "trt": 971.3193,
+          "onnx": 1131.9921
+        },
+        "tex": {
+          "native": 631.5776,
+          "trt": 464.4731,
+          "onnx": 627.9383
+        }
+      },
+      "skipped": [],
+      "index": 0,
+      "count": 1120,
+      "cell_iou": 0.999996,
+      "face_change": 2,
+      "displacement_voxels_p95": 0.00076,
+      "rgb_mae": 0.000813,
+      "material_mae": 0.000568,
+      "runs": {
+        "shape": [
+          {
+            "native": 1128.1091,
+            "trt": 975.3354,
+            "onnx": 1134.6545
+          },
+          {
+            "native": 1106.9061,
+            "trt": 949.932,
+            "onnx": 1131.9921
+          },
+          {
+            "native": 1107.1621,
+            "trt": 971.3193,
+            "onnx": 1129.5078
+          }
+        ],
+        "tex": [
+          {
+            "native": 634.8349,
+            "trt": 530.8027,
+            "onnx": 629.4845
+          },
+          {
+            "native": 631.5776,
+            "trt": 464.4731,
+            "onnx": 617.5334
+          },
+          {
+            "native": 620.417,
+            "trt": 458.6363,
+            "onnx": 627.9383
+          }
+        ]
+      },
+      "calls": {
+        "shape": 20,
+        "tex": 11
+      },
+      "route": "selective",
+      "shape_l2": 0.0041770185343921185,
+      "tex_l2": 0.004783005453646183
+    },
+    {
+      "backend": "trt",
+      "timings": {
+        "shape": {
+          "native": 1649.239,
+          "trt": 1581.7452,
+          "onnx": 1840.4219
+        },
+        "tex": {
+          "native": 906.2226,
+          "trt": 852.2813,
+          "onnx": 1117.439
+        }
+      },
+      "skipped": [],
+      "index": 1,
+      "count": 3180,
+      "cell_iou": 0.971316,
+      "face_change": 268,
+      "displacement_voxels_p95": 0.16443,
+      "rgb_mae": 0.001434,
+      "material_mae": 0.000811,
+      "runs": {
+        "shape": [
+          {
+            "native": 1665.7449,
+            "trt": 1581.5823,
+            "onnx": 1840.4219
+          },
+          {
+            "native": 1648.7148,
+            "trt": 1596.8799,
+            "onnx": 1839.7307
+          },
+          {
+            "native": 1649.239,
+            "trt": 1581.7452,
+            "onnx": 1841.792
+          }
+        ],
+        "tex": [
+          {
+            "native": 907.3992,
+            "trt": 907.8436,
+            "onnx": 1116.33
+          },
+          {
+            "native": 905.5734,
+            "trt": 852.2813,
+            "onnx": 1117.439
+          },
+          {
+            "native": 906.2226,
+            "trt": 833.2411,
+            "onnx": 1134.5838
+          }
+        ]
+      },
+      "calls": {
+        "shape": 20,
+        "tex": 11
+      },
+      "route": "selective",
+      "shape_l2": 0.020104801282286644,
+      "tex_l2": 0.03277288377285004
+    },
+    {
+      "backend": "onnx",
+      "timings": {
+        "shape": {
+          "native": 1649.239,
+          "trt": 1581.7452,
+          "onnx": 1840.4219
+        },
+        "tex": {
+          "native": 906.2226,
+          "trt": 852.2813,
+          "onnx": 1117.439
+        }
+      },
+      "skipped": [],
+      "index": 1,
+      "count": 3180,
+      "cell_iou": 0.972462,
+      "face_change": 36,
+      "displacement_voxels_p95": 0.15859,
+      "rgb_mae": 0.001207,
+      "material_mae": 0.000695,
+      "runs": {
+        "shape": [
+          {
+            "native": 1665.7449,
+            "trt": 1581.5823,
+            "onnx": 1840.4219
+          },
+          {
+            "native": 1648.7148,
+            "trt": 1596.8799,
+            "onnx": 1839.7307
+          },
+          {
+            "native": 1649.239,
+            "trt": 1581.7452,
+            "onnx": 1841.792
+          }
+        ],
+        "tex": [
+          {
+            "native": 907.3992,
+            "trt": 907.8436,
+            "onnx": 1116.33
+          },
+          {
+            "native": 905.5734,
+            "trt": 852.2813,
+            "onnx": 1117.439
+          },
+          {
+            "native": 906.2226,
+            "trt": 833.2411,
+            "onnx": 1134.5838
+          }
+        ]
+      },
+      "calls": {
+        "shape": 20,
+        "tex": 11
+      },
+      "route": "selective",
+      "shape_l2": 0.026254815980792046,
+      "tex_l2": 0.039825621992349625
+    }
+  ]
+}
