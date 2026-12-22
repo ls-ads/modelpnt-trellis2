@@ -200,3 +200,47 @@ python photo_masks.py /tmp/decoder /tmp/scratch
 python photographs.py meshes /tmp/trellis2 /tmp/scratch /tmp/meshes
 python photographs.py fixedmeshes /tmp/trellis2 /tmp/scratch /tmp/fixed
 ```
+
+## Denoising with native image features
+
+The [Colab workflow](https://github.com/ls-ads/modelpnt/tree/7646abf/tools/colab_compile#isolate-compiled-shape-and-texture-denoising)
+uses modelpnt-trellis-image-large 9b2ab29. Keep the mask, image encoder,
+guided structure flow and occupancy decoder native. Compare two schedules
+at the same site counts. The [selective run](results/photo-selective.json)
+replaces shape blocks 20–24 and texture blocks 15–24. The
+[full run](results/photo-full.json) replaces all 30 blocks of each
+transformer in six groups of five. No group fell back to native in either
+experiment. Each group passed its own validation on two intermediate inputs.
+
+| Photo | Schedule | PyTorch ms | TensorRT ms | ONNX ms | TensorRT cell IoU | ONNX cell IoU |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dog | Selective | 1738.74 | 1435.79 | 1759.93 | 99.9993% | 99.9996% |
+| Dog | Full | 1752.50 | 681.28 | 1728.12 | 99.9974% | 99.9993% |
+| Pottery | Selective | 2555.46 | 2434.03 | 2957.86 | 97.1316% | 97.2462% |
+| Pottery | Full | 2553.32 | 1956.01 | 4338.97 | 94.4759% | 97.2259% |
+
+Times sum the separate shape and texture medians over three trials with
+rotated execution order. CUDA events include contiguous input copies and
+exclude the first evaluation per segment. After warmup there are 20
+shape and 11 texture evaluations, including guidance. These numbers
+exclude builds, loading, projections outside the transformer groups,
+sampling arithmetic and mesh extraction. Each backend had to reproduce
+its own latent tensors exactly in all trials.
+
+On pottery the full TensorRT route had 3.99% shape and 4.63% texture
+relative L2 error. ONNX had 2.02% and 2.86%. The individual 2% checks
+cannot guarantee the same tolerance over a trajectory. The results are
+experimental. In particular, the full schedule does not establish a
+production speedup for the entire pipeline.
+
+After the four nativephoto phases, run the following for each photo
+index (0 and 1). Give each invocation a fresh output folder.
+
+```sh
+cd compiler
+work=/content/modelpnt-compile/reference
+for i in 0 1; do
+  python trajectory.py /tmp/trellis2 "$work/photo-masks.safetensors" "/tmp/select-$i" "$i" "$work/features.safetensors"
+  python trajectory.py /tmp/trellis2 "$work/photo-masks.safetensors" "/tmp/all-$i" "$i" "$work/features.safetensors" full
+done
+```
