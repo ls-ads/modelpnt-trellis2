@@ -162,3 +162,41 @@ for exact occupancy and topology. No image-conditioned comparison, UV
 baking, or deployment is implied. Use the modelpnt Colab launcher at
 [tools/colab_compile](https://github.com/ls-ads/modelpnt/tree/codex/trellis-worker/tools/colab_compile)
 to reproduce the component experiments with a local ledger.
+
+## Photo-conditioned propagation on A100
+
+Follow the [modelpnt Colab procedure](https://github.com/ls-ads/modelpnt/tree/f4c60cb/tools/colab_compile#paired-photo-experiment)
+with modelpnt-rmbg2 2259e25, modelpnt-dinov3 4be2300 and
+modelpnt-trellis-image-large 06ffb13. The paired runs change the mask
+and image encoder together. The PyTorch structure decoder remains fixed.
+Use the 512 diagnostic flows and the pinned pipeline's interval guidance
+and rescaling. The [measurements](results/photographs.json) use two
+photographs with matched seeds and per-coordinate noise.
+
+| Photo | Mask and encoder | Changed structure cells | Final cell IoU | IoU with native grid |
+| --- | --- | --- | --- | --- |
+| Dog | ONNX | 0 | 99.999% | 99.999% |
+| Dog | TensorRT | 0 | 100% | 100% |
+| Pottery | ONNX | 43 | 67.761% | 97.377% |
+| Pottery | TensorRT | 40 | 71.714% | 96.999% |
+
+Cell IoU compares the sets of active 512-grid cells to the diagnostic
+native reference. The control substitutes native occupancy while keeping
+the candidate features for shape and texture. On pottery, the 95th
+percentile displacement among matching cells fell from 0.632 to 0.146
+voxels for ONNX and from 0.580 to 0.169 for TensorRT. Even the native
+reference has boundary and non-manifold edges. A high overlap here
+cannot establish visual quality or production equivalence.
+
+For standalone reproduction, use one private scratch directory with
+features.safetensors from the conditioning step. Run these phases from
+their respective compiler directories on the same host.
+
+```sh
+python photographs.py guided /tmp/trellis2 /tmp/scratch /tmp/unused
+# From modelpnt-trellis-image-large/compiler
+python photo_masks.py /tmp/decoder /tmp/scratch
+# Back in modelpnt-trellis2/compiler
+python photographs.py meshes /tmp/trellis2 /tmp/scratch /tmp/meshes
+python photographs.py fixedmeshes /tmp/trellis2 /tmp/scratch /tmp/fixed
+```

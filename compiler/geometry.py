@@ -1,6 +1,6 @@
-"""Unconditional 512 diagnostic, sharing all noise by coordinate.
+"""512 diagnostic, sharing all noise by coordinate.
 
-Only the structure decoder changes. Equal-length flow attention and a
+By default only the structure decoder changes. Equal-length flow attention and a
 gather implementation of submanifold convolution avoid native extensions.
 Output is a diagnostic triangle mesh with per-voxel material data. This is
 not a textured production asset or the native FlexGEMM reference.
@@ -39,7 +39,33 @@ def phase(xyz):
     return theta.cos(), theta.sin()
 
 
+def guided(predict, features, x, t, config):
+    """Euler velocity with the pinned guidance interval and x0 rescaling."""
+    params = config["params"]
+    low, high = params["guidance_interval"]
+    strength = params["guidance_strength"] if low <= t <= high else 1.
+    if strength == 0:
+        return predict(torch.zeros_like(features))
+    positive = predict(features)
+    if strength == 1:
+        return positive
+    negative = predict(torch.zeros_like(features))
+    velocity = strength*positive + (1-strength)*negative
+    scale = params["guidance_rescale"]
+    if scale == 0:
+        return velocity
+    minimum = config["args"]["sigma_min"]
+    base = (1-minimum)*x
+    sigma = minimum + (1-minimum)*t
+    pos, cfg = base-sigma*positive, base-sigma*velocity
+    dims = tuple(range(1, x.ndim))
+    adjusted = cfg*(pos.std(dim=dims, keepdim=True)/cfg.std(dim=dims, keepdim=True))
+    return (base-(scale*adjusted + (1-scale)*cfg))/sigma
+
+
 def denoise(weights, cases, texture, hook=None):
+    if any("features" in c for c in cases):
+        config = pipeline(weights)
     key = "imgshape2tex" if texture else "img2shape"
     ckpt, = [name for name in adapter.FILES if key in name and "512" in name]
     profile = Profile(count=5, precision="bf16", checkpoint=ckpt)
@@ -60,11 +86,19 @@ def denoise(weights, cases, texture, hook=None):
         phases = phase(xyz)
         for t, prev in zip(times, times[1:]):
             latent = torch.cat([x, case["shape"]], -1) if texture else x
-            h, mod, context = prepare(latent, torch.tensor([1000*t], device="cuda"), cond)
-            for i, net in enumerate(blocks):
-                args = (h, mod, context, *phases)
-                h = net(*args) if hook is None else hook(case, profile, i, net, args)
-            x = x - (t-prev)*finish(h)
+            def predict(condition):
+                h, mod, context = prepare(latent, torch.tensor([1000*t], device="cuda"), condition)
+                for i, net in enumerate(blocks):
+                    args = (h, mod, context, *phases)
+                    h = net(*args) if hook is None else hook(case, profile, i, net, args)
+                return finish(h)
+
+            if "features" in case:
+                params = config["tex_slat_sampler" if texture else "shape_slat_sampler"]
+                velocity = guided(predict, case["features"], x, t, params)
+            else:
+                velocity = predict(cond)
+            x = x - (t-prev)*velocity
         if not torch.isfinite(x).all():
             raise ValueError("nonfinite sparse features")
         case["tex" if texture else "shape"] = x
@@ -146,11 +180,15 @@ def metrics(xyz, vertices, faces, material):
 
 
 @torch.no_grad()
-def run(weights, masks, destination):
+def run(weights, masks, destination, features=None, fixed=False):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     config = pipeline(weights)
     grids = load_file(str(masks))
+    if fixed:
+        if features is None:
+            raise ValueError("fixing occupancy requires photo features")
+        grids = {key:grids["native"] for key in grids}
     destination.mkdir(exist_ok=False)
     count = grids["native"].flatten(1).sum(1)
     changes = sum((grid!=grids["native"]).flatten(1).sum(1) for grid in grids.values())
@@ -160,6 +198,11 @@ def run(weights, masks, destination):
     chosen = sorted(eligible, key=lambda i: int(changes[i]), reverse=True)[:3]
     cases = [dict(index=i, backend=k, coords=grids[k][i].nonzero()[None].cuda())
              for i in chosen for k in ("native", "onnx", "trt")]
+    if features is not None:
+        if len(chosen) != len(count) or len(count) != 2:
+            raise ValueError("expected two in-range photo cases")
+        for case in cases:
+            case["features"] = features[case["backend"]][case["index"]].unsqueeze(0).cuda()
     print("selected", chosen, flush=True)
     for texture in (False, True):
         denoise(weights, cases, texture)

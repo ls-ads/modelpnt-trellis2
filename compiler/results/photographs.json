@@ -1,0 +1,389 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.6.0+cu124",
+  "onnxruntime": "1.21.0",
+  "tensorrt": "10.9.0.34",
+  "images": [
+    "dog1.jpg",
+    "pottery.jpg"
+  ],
+  "source": "pytorch/vision@4174d08e42fb04453a373a1208bb086913347adf/gallery/assets",
+  "profiles": "RMBG-2.0 and DINOv3 batch 1, FP16 projections and FP32 residuals, strongly typed TRT level 3, workspace 4096 MiB. Logits and features measured against native. Native single-item occupancy decoder for all branches.",
+  "seeds": "41200 + photo index for structure, 10000 + photo index for shape, 10100 + photo index for texture. Noise matched by coordinate.",
+  "limitations": "Diagnostic 512 sparse and dual-grid implementation, two photographs only. Open and non-manifold reference surfaces. Cell IoU measures active grid overlap, not visible similarity or ground-truth accuracy.",
+  "masks": [
+    {
+      "index": 0,
+      "backend": "onnx",
+      "iou_min": 1,
+      "flips_max": 0,
+      "alpha_mae": 7.86408236308489e-7,
+      "cosine_min": 1,
+      "max_abs": 0.028476715087890625,
+      "relative_l2_max": 0.00007194268255261704
+    },
+    {
+      "index": 1,
+      "backend": "onnx",
+      "iou_min": 1,
+      "flips_max": 0,
+      "alpha_mae": 7.839391855668509e-7,
+      "cosine_min": 0.9999998211860657,
+      "max_abs": 5.3436279296875,
+      "relative_l2_max": 0.0006492828251793981
+    },
+    {
+      "index": 0,
+      "backend": "trt",
+      "iou_min": 0.9999775290489197,
+      "flips_max": 2,
+      "alpha_mae": 0.000001652374066907214,
+      "cosine_min": 0.9999999403953552,
+      "max_abs": 0.09942817687988281,
+      "relative_l2_max": 0.00025481617194600403
+    },
+    {
+      "index": 1,
+      "backend": "trt",
+      "iou_min": 0.9999904036521912,
+      "flips_max": 3,
+      "alpha_mae": 0.000001975887698790757,
+      "cosine_min": 0.9999980926513672,
+      "max_abs": 19.960693359375,
+      "relative_l2_max": 0.0020401128567755222
+    }
+  ],
+  "features": [
+    {
+      "index": 0,
+      "backend": "onnx",
+      "cosine_min": 0.9999998211860657,
+      "max_abs": 0.03359473496675491,
+      "relative_l2_max": 0.0006765103898942471
+    },
+    {
+      "index": 1,
+      "backend": "onnx",
+      "cosine_min": 0.9999998807907104,
+      "max_abs": 0.010478973388671875,
+      "relative_l2_max": 0.0005115032545290887
+    },
+    {
+      "index": 0,
+      "backend": "trt",
+      "cosine_min": 0.999998927116394,
+      "max_abs": 0.04425525665283203,
+      "relative_l2_max": 0.0014613873790949583
+    },
+    {
+      "index": 1,
+      "backend": "trt",
+      "cosine_min": 0.9999991655349731,
+      "max_abs": 0.03291821479797363,
+      "relative_l2_max": 0.0012866959441453218
+    }
+  ],
+  "occupancy": [
+    {
+      "backend": "native",
+      "sites": [
+        1120,
+        3180
+      ],
+      "changes": [
+        0,
+        0
+      ]
+    },
+    {
+      "backend": "onnx",
+      "sites": [
+        1120,
+        3179
+      ],
+      "changes": [
+        0,
+        43
+      ]
+    },
+    {
+      "backend": "trt",
+      "sites": [
+        1120,
+        3180
+      ],
+      "changes": [
+        0,
+        40
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 1,
+      "backend": "native",
+      "inputs": 3180,
+      "sites": 842412,
+      "faces": 1684992,
+      "boundary": 19888,
+      "nonmanifold": 18139,
+      "degenerate": 0,
+      "area": 2.1975,
+      "rgb": [
+        0.4437,
+        0.3447,
+        0.2472
+      ]
+    },
+    {
+      "index": 1,
+      "backend": "onnx",
+      "inputs": 3179,
+      "sites": 846753,
+      "faces": 1695516,
+      "boundary": 22883,
+      "nonmanifold": 23122,
+      "degenerate": 0,
+      "area": 2.198057,
+      "rgb": [
+        0.4544,
+        0.352,
+        0.2538
+      ]
+    },
+    {
+      "index": 1,
+      "backend": "trt",
+      "inputs": 3180,
+      "sites": 844872,
+      "faces": 1691508,
+      "boundary": 21475,
+      "nonmanifold": 21494,
+      "degenerate": 0,
+      "area": 2.201388,
+      "rgb": [
+        0.449,
+        0.3476,
+        0.2487
+      ]
+    },
+    {
+      "index": 0,
+      "backend": "native",
+      "inputs": 1120,
+      "sites": 271863,
+      "faces": 540658,
+      "boundary": 3095,
+      "nonmanifold": 7,
+      "degenerate": 0,
+      "area": 1.03415,
+      "rgb": [
+        0.7772,
+        0.7236,
+        0.6232
+      ]
+    },
+    {
+      "index": 0,
+      "backend": "onnx",
+      "inputs": 1120,
+      "sites": 271866,
+      "faces": 540674,
+      "boundary": 3081,
+      "nonmanifold": 7,
+      "degenerate": 0,
+      "area": 1.034189,
+      "rgb": [
+        0.7774,
+        0.7237,
+        0.6233
+      ]
+    },
+    {
+      "index": 0,
+      "backend": "trt",
+      "inputs": 1120,
+      "sites": 271863,
+      "faces": 540658,
+      "boundary": 3095,
+      "nonmanifold": 7,
+      "degenerate": 0,
+      "area": 1.034145,
+      "rgb": [
+        0.7777,
+        0.7239,
+        0.6233
+      ]
+    },
+    {
+      "index": 0,
+      "backend": "onnx",
+      "cell_iou": 0.999989,
+      "face_change": 16,
+      "displacement_voxels_p95": 0.00127,
+      "rgb_mae": 0.000927,
+      "material_mae": 0.000728
+    },
+    {
+      "index": 0,
+      "backend": "trt",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0.00081,
+      "rgb_mae": 0.001034,
+      "material_mae": 0.000762
+    },
+    {
+      "index": 1,
+      "backend": "onnx",
+      "cell_iou": 0.67761,
+      "face_change": 10524,
+      "displacement_voxels_p95": 0.63151,
+      "rgb_mae": 0.011577,
+      "material_mae": 0.005899
+    },
+    {
+      "index": 1,
+      "backend": "trt",
+      "cell_iou": 0.717138,
+      "face_change": 6516,
+      "displacement_voxels_p95": 0.58002,
+      "rgb_mae": 0.007924,
+      "material_mae": 0.004072
+    }
+  ],
+  "fixed_native_grid": [
+    {
+      "index": 0,
+      "backend": "native",
+      "inputs": 1120,
+      "sites": 271863,
+      "faces": 540658,
+      "boundary": 3095,
+      "nonmanifold": 7,
+      "degenerate": 0,
+      "area": 1.03415,
+      "rgb": [
+        0.7772,
+        0.7236,
+        0.6232
+      ]
+    },
+    {
+      "index": 0,
+      "backend": "onnx",
+      "inputs": 1120,
+      "sites": 271866,
+      "faces": 540674,
+      "boundary": 3081,
+      "nonmanifold": 7,
+      "degenerate": 0,
+      "area": 1.034189,
+      "rgb": [
+        0.7774,
+        0.7237,
+        0.6233
+      ]
+    },
+    {
+      "index": 0,
+      "backend": "trt",
+      "inputs": 1120,
+      "sites": 271863,
+      "faces": 540658,
+      "boundary": 3095,
+      "nonmanifold": 7,
+      "degenerate": 0,
+      "area": 1.034145,
+      "rgb": [
+        0.7777,
+        0.7239,
+        0.6233
+      ]
+    },
+    {
+      "index": 1,
+      "backend": "native",
+      "inputs": 3180,
+      "sites": 842412,
+      "faces": 1684992,
+      "boundary": 19888,
+      "nonmanifold": 18139,
+      "degenerate": 0,
+      "area": 2.1975,
+      "rgb": [
+        0.4437,
+        0.3447,
+        0.2472
+      ]
+    },
+    {
+      "index": 1,
+      "backend": "onnx",
+      "inputs": 3180,
+      "sites": 842171,
+      "faces": 1684432,
+      "boundary": 19872,
+      "nonmanifold": 18102,
+      "degenerate": 0,
+      "area": 2.196708,
+      "rgb": [
+        0.4433,
+        0.3444,
+        0.2467
+      ]
+    },
+    {
+      "index": 1,
+      "backend": "trt",
+      "inputs": 3180,
+      "sites": 842263,
+      "faces": 1684554,
+      "boundary": 19811,
+      "nonmanifold": 17880,
+      "degenerate": 0,
+      "area": 2.196954,
+      "rgb": [
+        0.4437,
+        0.3446,
+        0.2469
+      ]
+    },
+    {
+      "index": 0,
+      "backend": "onnx",
+      "cell_iou": 0.999989,
+      "face_change": 16,
+      "displacement_voxels_p95": 0.00127,
+      "rgb_mae": 0.000927,
+      "material_mae": 0.000728
+    },
+    {
+      "index": 0,
+      "backend": "trt",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0.00081,
+      "rgb_mae": 0.001034,
+      "material_mae": 0.000762
+    },
+    {
+      "index": 1,
+      "backend": "onnx",
+      "cell_iou": 0.973772,
+      "face_change": -560,
+      "displacement_voxels_p95": 0.14633,
+      "rgb_mae": 0.001129,
+      "material_mae": 0.000655
+    },
+    {
+      "index": 1,
+      "backend": "trt",
+      "cell_iou": 0.969986,
+      "face_change": -438,
+      "displacement_voxels_p95": 0.16881,
+      "rgb_mae": 0.001182,
+      "material_mae": 0.000683
+    }
+  ]
+}
