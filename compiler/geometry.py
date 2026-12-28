@@ -39,17 +39,23 @@ def phase(xyz):
     return theta.cos(), theta.sin()
 
 
-def guided(predict, features, x, t, config):
+def guided(predict, features, x, t, config, *, paired=False):
     """Euler velocity with the pinned guidance interval and x0 rescaling."""
     params = config["params"]
     low, high = params["guidance_interval"]
     strength = params["guidance_strength"] if low <= t <= high else 1.
     if strength == 0:
         return predict(torch.zeros_like(features))
-    positive = predict(features)
     if strength == 1:
-        return positive
-    negative = predict(torch.zeros_like(features))
+        return predict(features)
+    if paired:
+        joint = predict(torch.cat((features, torch.zeros_like(features)), dim=0))
+        if joint.shape != (2*x.shape[0], *x.shape[1:]):
+            raise ValueError("invalid paired prediction")
+        positive, negative = joint.chunk(2, dim=0)
+    else:
+        positive = predict(features)
+        negative = predict(torch.zeros_like(features))
     velocity = strength*positive + (1-strength)*negative
     scale = params["guidance_rescale"]
     if scale == 0:
@@ -204,6 +210,12 @@ def run(weights, masks, destination, features=None, fixed=False):
         for case in cases:
             case["features"] = features[case["backend"]][case["index"]].unsqueeze(0).cuda()
     print("selected", chosen, flush=True)
+    decode_cases(weights, config, cases, destination)
+
+
+@torch.no_grad()
+def decode_cases(weights, config, cases, destination, *, verbose=True):
+    """Denoise each matched case, then decode on the same sparse implementation."""
     for texture in (False, True):
         denoise(weights, cases, texture)
         gc.collect()
@@ -227,9 +239,10 @@ def run(weights, masks, destination, features=None, fixed=False):
         if not torch.equal(xyz, coords):
             raise ValueError("texture guide mismatch")
         material = values*.5+.5
-        data = dict(index=case["index"], backend=case["backend"], inputs=len(initial),
-                    **metrics(xyz, positions, faces, material))
-        print(json.dumps(data), flush=True)
+        if verbose:
+            data = dict(index=case["index"], backend=case["backend"], inputs=len(initial),
+                        **metrics(xyz, positions, faces, material))
+            print(json.dumps(data), flush=True)
         save_file({k:v.contiguous().cpu() for k,v in dict(
             xyz=xyz, vertices=positions, faces=faces, material=material).items()},
             str(destination/f"{case['index']}-{case['backend']}.safetensors"))

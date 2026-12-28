@@ -244,3 +244,47 @@ for i in 0 1; do
   python trajectory.py /tmp/trellis2 "$work/photo-masks.safetensors" "/tmp/all-$i" "$i" "$work/features.safetensors" full
 done
 ```
+
+## Structure schedules at 512
+
+Use the four nativephoto stages from modelpnt in a single trusted Colab
+session. Run structureflow here, structuregrids from the
+[decoder compiler](https://github.com/ls-ads/modelpnt-trellis-image-large/tree/738a80a),
+then structuremeshes here. The equivalent commands from this directory
+use the pinned TRELLIS.2 and decoder snapshots in separate directories.
+
+```sh
+work=/content/modelpnt-compile/reference
+scratch=$(mktemp -d)
+python structure_routes.py /tmp/trellis2 "$work" "$scratch"
+python ../../modelpnt-trellis-image-large/compiler/structure_compare.py /tmp/decoder-weights "$work"
+python structure_meshes.py /tmp/trellis2 "$work" "$scratch/meshes"
+```
+
+[Measurements](results/structure-schedules.json) use the same native
+features and seeds for two photos. Six five-block groups per batch size
+passed on both runtimes. Three rotated repetitions per route produced
+identical tensors within that route. Warm CUDA timings cover the two-image
+structure sampler including projections and Euler updates. They exclude
+engine builds, conditioning, decoding, shape, texture and export.
+
+| Runtime | Schedule | Images/min | Pottery grid IoU | Pottery mesh cell IoU |
+| --- | --- | ---: | ---: | ---: |
+| PyTorch | serial | 24.455 | 1.0000 | 1.0000 |
+| PyTorch | guidance | 24.715 | 0.9888 | 0.6621 |
+| PyTorch | photos | 24.751 | 0.9891 | 0.6643 |
+| ONNX Runtime | serial | 15.156 | 0.9841 | 0.6591 |
+| ONNX Runtime | guidance | 15.440 | 0.9596 | 0.5903 |
+| ONNX Runtime | photos | 15.484 | 0.9602 | 0.5955 |
+| TensorRT | serial | 32.784 | 0.9067 | 0.4796 |
+| TensorRT | guidance | 29.963 | 0.9000 | 0.4334 |
+| TensorRT | photos | 29.676 | 0.8995 | 0.4583 |
+
+Serial evaluates both photos separately. Guidance pairs the positive and
+negative predictions where required. Photos pairs the two images. The
+dog retained identical occupancy and mesh cells throughout. With pottery,
+even batching PyTorch changed the grid enough to alter downstream geometry.
+Keep serial PyTorch as the reference. No alternative preserved mesh cells
+across both examples. These cell comparisons measure agreement with a
+diagnostic decoder. They cannot establish perceptual quality or fidelity
+to ground truth. Displacement and material errors cover shared cells only.

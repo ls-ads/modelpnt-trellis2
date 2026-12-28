@@ -18,15 +18,19 @@ from routing import open_trt, open_ort
 
 
 class Substitution:
-    def __init__(self, weights, path, active):
+    def __init__(self, weights, path, active, *, record_events=True):
         self.weights = weights
         self.path = path
         self.active = active
+        self.record_events = record_events
         self.probes = {i: [] for i in active}
         self.runners = {}
         self.events = {tag: [] for tag in ("native","trt","onnx")}
 
     def timed(self, tag, runner, inputs, packed=False):
+        if not self.record_events:
+            args = tuple(x.contiguous() for x in inputs) if packed else inputs
+            return runner(*args)
         start, end = (torch.cuda.Event(enable_timing=True) for _ in range(2))
         start.record()
         args = tuple(x.contiguous() for x in inputs) if packed else inputs

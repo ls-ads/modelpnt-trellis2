@@ -1,0 +1,445 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.6.0+cu124",
+  "onnx": "1.17.0",
+  "onnxruntime": "1.21.0",
+  "tensorrt": "10.9.0.34",
+  "images": [
+    "dog",
+    "pottery"
+  ],
+  "seeds": [
+    41200,
+    41201
+  ],
+  "reference": "native_serial",
+  "warm_structure_sampler": [
+    {
+      "route": "native_serial",
+      "runs_ms": [
+        4911.3857,
+        4906.9961,
+        4905.311
+      ],
+      "median_ms": 4906.9961,
+      "images_min": 24.455,
+      "skipped": [],
+      "calls": {
+        "1": 44,
+        "2": 0
+      },
+      "l2": 0
+    },
+    {
+      "route": "native_guidance",
+      "runs_ms": [
+        4856.7715,
+        4855.3999,
+        4853.7446
+      ],
+      "median_ms": 4855.3999,
+      "images_min": 24.715,
+      "skipped": [],
+      "calls": {
+        "1": 4,
+        "2": 20
+      },
+      "l2": 0.10272890329360962
+    },
+    {
+      "route": "native_photos",
+      "runs_ms": [
+        4850.1494,
+        4847.4165,
+        4848.2866
+      ],
+      "median_ms": 4848.2866,
+      "images_min": 24.751,
+      "skipped": [],
+      "calls": {
+        "1": 0,
+        "2": 22
+      },
+      "l2": 0.1032051220536232
+    },
+    {
+      "route": "onnx_serial",
+      "runs_ms": [
+        7942.0669,
+        7913.4629,
+        7917.6328
+      ],
+      "median_ms": 7917.6328,
+      "images_min": 15.156,
+      "skipped": [],
+      "calls": {
+        "1": 44,
+        "2": 0
+      },
+      "l2": 0.13262097537517548
+    },
+    {
+      "route": "onnx_guidance",
+      "runs_ms": [
+        7772.0195,
+        7770.0679,
+        7771.9746
+      ],
+      "median_ms": 7771.9746,
+      "images_min": 15.44,
+      "skipped": [],
+      "calls": {
+        "1": 4,
+        "2": 20
+      },
+      "l2": 0.19282248616218567
+    },
+    {
+      "route": "onnx_photos",
+      "runs_ms": [
+        7748.6436,
+        7750.0713,
+        7754.9058
+      ],
+      "median_ms": 7750.0713,
+      "images_min": 15.484,
+      "skipped": [],
+      "calls": {
+        "1": 0,
+        "2": 22
+      },
+      "l2": 0.19299377501010895
+    },
+    {
+      "route": "trt_serial",
+      "runs_ms": [
+        3646.228,
+        3660.3389,
+        3663.002
+      ],
+      "median_ms": 3660.3389,
+      "images_min": 32.784,
+      "skipped": [],
+      "calls": {
+        "1": 44,
+        "2": 0
+      },
+      "l2": 0.2829165756702423
+    },
+    {
+      "route": "trt_guidance",
+      "runs_ms": [
+        4004.0405,
+        4004.9021,
+        4015.2532
+      ],
+      "median_ms": 4004.9021,
+      "images_min": 29.963,
+      "skipped": [],
+      "calls": {
+        "1": 4,
+        "2": 20
+      },
+      "l2": 0.2940880060195923
+    },
+    {
+      "route": "trt_photos",
+      "runs_ms": [
+        4035.5989,
+        4043.6638,
+        4044.1226
+      ],
+      "median_ms": 4043.6638,
+      "images_min": 29.676,
+      "skipped": [],
+      "calls": {
+        "1": 0,
+        "2": 22
+      },
+      "l2": 0.2938898503780365
+    }
+  ],
+  "structure_grids": [
+    {
+      "route": "native_guidance",
+      "sites": [
+        1120,
+        3190
+      ],
+      "changes": [
+        0,
+        36
+      ],
+      "iou": [
+        1,
+        0.9887605309486389
+      ]
+    },
+    {
+      "route": "native_photos",
+      "sites": [
+        1120,
+        3189
+      ],
+      "changes": [
+        0,
+        35
+      ],
+      "iou": [
+        1,
+        0.9890693426132202
+      ]
+    },
+    {
+      "route": "native_serial",
+      "sites": [
+        1120,
+        3180
+      ],
+      "changes": [
+        0,
+        0
+      ],
+      "iou": [
+        1,
+        1
+      ]
+    },
+    {
+      "route": "onnx_guidance",
+      "sites": [
+        1120,
+        3171
+      ],
+      "changes": [
+        0,
+        131
+      ],
+      "iou": [
+        1,
+        0.9595803618431091
+      ]
+    },
+    {
+      "route": "onnx_photos",
+      "sites": [
+        1120,
+        3169
+      ],
+      "changes": [
+        0,
+        129
+      ],
+      "iou": [
+        1,
+        0.9601728916168213
+      ]
+    },
+    {
+      "route": "onnx_serial",
+      "sites": [
+        1120,
+        3181
+      ],
+      "changes": [
+        0,
+        51
+      ],
+      "iou": [
+        1,
+        0.9840923547744751
+      ]
+    },
+    {
+      "route": "trt_guidance",
+      "sites": [
+        1120,
+        3092
+      ],
+      "changes": [
+        0,
+        330
+      ],
+      "iou": [
+        1,
+        0.9000303149223328
+      ]
+    },
+    {
+      "route": "trt_photos",
+      "sites": [
+        1120,
+        3092
+      ],
+      "changes": [
+        0,
+        332
+      ],
+      "iou": [
+        1,
+        0.8994548916816711
+      ]
+    },
+    {
+      "route": "trt_serial",
+      "sites": [
+        1120,
+        3095
+      ],
+      "changes": [
+        0,
+        307
+      ],
+      "iou": [
+        1,
+        0.9067152738571167
+      ]
+    }
+  ],
+  "diagnostic_meshes": [
+    {
+      "index": 0,
+      "route": "native_guidance",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 0,
+      "route": "native_photos",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 0,
+      "route": "onnx_serial",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 0,
+      "route": "onnx_guidance",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 0,
+      "route": "onnx_photos",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 0,
+      "route": "trt_serial",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 0,
+      "route": "trt_guidance",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 0,
+      "route": "trt_photos",
+      "cell_iou": 1,
+      "face_change": 0,
+      "displacement_voxels_p95": 0,
+      "rgb_mae": 0,
+      "material_mae": 0
+    },
+    {
+      "index": 1,
+      "route": "native_guidance",
+      "cell_iou": 0.662127,
+      "face_change": 19122,
+      "displacement_voxels_p95": 0.66375,
+      "rgb_mae": 0.009603,
+      "material_mae": 0.004913
+    },
+    {
+      "index": 1,
+      "route": "native_photos",
+      "cell_iou": 0.664315,
+      "face_change": 18568,
+      "displacement_voxels_p95": 0.66403,
+      "rgb_mae": 0.010269,
+      "material_mae": 0.005246
+    },
+    {
+      "index": 1,
+      "route": "onnx_serial",
+      "cell_iou": 0.659084,
+      "face_change": 6870,
+      "displacement_voxels_p95": 0.65843,
+      "rgb_mae": 0.011743,
+      "material_mae": 0.005983
+    },
+    {
+      "index": 1,
+      "route": "onnx_guidance",
+      "cell_iou": 0.590262,
+      "face_change": 13116,
+      "displacement_voxels_p95": 0.68911,
+      "rgb_mae": 0.009406,
+      "material_mae": 0.004815
+    },
+    {
+      "index": 1,
+      "route": "onnx_photos",
+      "cell_iou": 0.59551,
+      "face_change": 13488,
+      "displacement_voxels_p95": 0.67501,
+      "rgb_mae": 0.00888,
+      "material_mae": 0.004551
+    },
+    {
+      "index": 1,
+      "route": "trt_serial",
+      "cell_iou": 0.479563,
+      "face_change": -54544,
+      "displacement_voxels_p95": 0.79412,
+      "rgb_mae": 0.011492,
+      "material_mae": 0.005858
+    },
+    {
+      "index": 1,
+      "route": "trt_guidance",
+      "cell_iou": 0.433425,
+      "face_change": -36990,
+      "displacement_voxels_p95": 0.83129,
+      "rgb_mae": 0.014168,
+      "material_mae": 0.007197
+    },
+    {
+      "index": 1,
+      "route": "trt_photos",
+      "cell_iou": 0.458258,
+      "face_change": -50382,
+      "displacement_voxels_p95": 0.79527,
+      "rgb_mae": 0.015748,
+      "material_mae": 0.007987
+    }
+  ]
+}
