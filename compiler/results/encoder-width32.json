@@ -1,0 +1,481 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "encoder": "4ab2f13",
+  "size": 512,
+  "batch": 32,
+  "images": [
+    "dog",
+    "pottery"
+  ],
+  "grids": [
+    {
+      "backend": "native",
+      "sites": [
+        1120,
+        3180
+      ],
+      "changes": [
+        0,
+        0
+      ]
+    },
+    {
+      "backend": "onnx",
+      "sites": [
+        1120,
+        3190
+      ],
+      "changes": [
+        0,
+        14
+      ]
+    },
+    {
+      "backend": "trt",
+      "sites": [
+        1120,
+        3167
+      ],
+      "changes": [
+        0,
+        141
+      ]
+    }
+  ],
+  "predicted": {
+    "meshes": [
+      {
+        "index": 1,
+        "backend": "native",
+        "inputs": 3180,
+        "sites": 842412,
+        "faces": 1684992,
+        "boundary": 19888,
+        "nonmanifold": 18139,
+        "degenerate": 0,
+        "area": 2.1975,
+        "rgb": [
+          0.4437,
+          0.3447,
+          0.2472
+        ]
+      },
+      {
+        "index": 1,
+        "backend": "onnx",
+        "inputs": 3190,
+        "sites": 849362,
+        "faces": 1701198,
+        "boundary": 23761,
+        "nonmanifold": 24265,
+        "degenerate": 0,
+        "area": 2.212963,
+        "rgb": [
+          0.4554,
+          0.3526,
+          0.2552
+        ]
+      },
+      {
+        "index": 1,
+        "backend": "trt",
+        "inputs": 3167,
+        "sites": 840410,
+        "faces": 1683382,
+        "boundary": 22773,
+        "nonmanifold": 23597,
+        "degenerate": 0,
+        "area": 2.188066,
+        "rgb": [
+          0.4564,
+          0.3551,
+          0.2515
+        ]
+      },
+      {
+        "index": 0,
+        "backend": "native",
+        "inputs": 1120,
+        "sites": 271863,
+        "faces": 540658,
+        "boundary": 3095,
+        "nonmanifold": 7,
+        "degenerate": 0,
+        "area": 1.03415,
+        "rgb": [
+          0.7772,
+          0.7236,
+          0.6232
+        ]
+      },
+      {
+        "index": 0,
+        "backend": "onnx",
+        "inputs": 1120,
+        "sites": 271865,
+        "faces": 540670,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "degenerate": 0,
+        "area": 1.034171,
+        "rgb": [
+          0.7775,
+          0.724,
+          0.6236
+        ]
+      },
+      {
+        "index": 0,
+        "backend": "trt",
+        "inputs": 1120,
+        "sites": 271864,
+        "faces": 540668,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "degenerate": 0,
+        "area": 1.034161,
+        "rgb": [
+          0.7756,
+          0.7223,
+          0.6231
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "index": 0,
+        "backend": "onnx",
+        "cell_iou": 0.999993,
+        "face_change": 12,
+        "displacement_voxels_p95": 0.00114,
+        "rgb_mae": 0.000994,
+        "material_mae": 0.000756
+      },
+      {
+        "index": 0,
+        "backend": "trt",
+        "cell_iou": 0.999996,
+        "face_change": 10,
+        "displacement_voxels_p95": 0.0013,
+        "rgb_mae": 0.002308,
+        "material_mae": 0.001454
+      },
+      {
+        "index": 1,
+        "backend": "onnx",
+        "cell_iou": 0.703815,
+        "face_change": 16206,
+        "displacement_voxels_p95": 0.62355,
+        "rgb_mae": 0.011806,
+        "material_mae": 0.006015
+      },
+      {
+        "index": 1,
+        "backend": "trt",
+        "cell_iou": 0.543396,
+        "face_change": -1610,
+        "displacement_voxels_p95": 0.74195,
+        "rgb_mae": 0.011115,
+        "material_mae": 0.00567
+      }
+    ],
+    "surfaces": [
+      {
+        "index": 0,
+        "route": "native_serial",
+        "sha256": "b3ab17ba6c7e8632b8c12f7d8164ea5ca4d753f1b068cbb679a4701e5ba8c5ff",
+        "extent": 1.000024,
+        "f_at_02": 1,
+        "p95": 0,
+        "mean_iou": 1,
+        "triangles": 540658,
+        "boundary": 3095,
+        "nonmanifold": 7,
+        "components": 1
+      },
+      {
+        "index": 0,
+        "route": "onnx",
+        "sha256": "01f7024722681d90f45fcf18d24b45408f1e2960604d9224ff3a6d44a3537560",
+        "extent": 1.000024,
+        "f_at_02": 1,
+        "p95": 0.00554,
+        "mean_iou": 1,
+        "triangles": 540670,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "components": 1
+      },
+      {
+        "index": 0,
+        "route": "trt",
+        "sha256": "a7665f5f3684ff67302b215f48e64e769a0fbc1500584b1d592a6c8987e81ce1",
+        "extent": 1.000025,
+        "f_at_02": 1,
+        "p95": 0.005292,
+        "mean_iou": 1,
+        "triangles": 540668,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "components": 1
+      },
+      {
+        "index": 1,
+        "route": "native_serial",
+        "sha256": "656a52a1a1fccca788459bad71cc1eb00fce2af5d7014757faebbdb542b6f5e7",
+        "extent": 0.998973,
+        "f_at_02": 1,
+        "p95": 0,
+        "mean_iou": 1,
+        "triangles": 1684992,
+        "boundary": 19888,
+        "nonmanifold": 18139,
+        "components": 1
+      },
+      {
+        "index": 1,
+        "route": "onnx",
+        "sha256": "d804fda639fb0685e5e8dc36017eee2b8b1b2692fcb1d657babef84506c37850",
+        "extent": 0.998841,
+        "f_at_02": 0.999847,
+        "p95": 0.011559,
+        "mean_iou": 0.98922,
+        "triangles": 1701198,
+        "boundary": 23761,
+        "nonmanifold": 24265,
+        "components": 1
+      },
+      {
+        "index": 1,
+        "route": "trt",
+        "sha256": "06af7578b2c815a12675db00e6f35301c28b6b1bf0a7b4142c17738f8989cc11",
+        "extent": 0.9991,
+        "f_at_02": 0.989253,
+        "p95": 0.012944,
+        "mean_iou": 0.987105,
+        "triangles": 1683382,
+        "boundary": 22773,
+        "nonmanifold": 23597,
+        "components": 1
+      }
+    ]
+  },
+  "fixed": {
+    "meshes": [
+      {
+        "index": 0,
+        "backend": "native",
+        "inputs": 1120,
+        "sites": 271863,
+        "faces": 540658,
+        "boundary": 3095,
+        "nonmanifold": 7,
+        "degenerate": 0,
+        "area": 1.03415,
+        "rgb": [
+          0.7772,
+          0.7236,
+          0.6232
+        ]
+      },
+      {
+        "index": 0,
+        "backend": "onnx",
+        "inputs": 1120,
+        "sites": 271865,
+        "faces": 540670,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "degenerate": 0,
+        "area": 1.034171,
+        "rgb": [
+          0.7775,
+          0.724,
+          0.6236
+        ]
+      },
+      {
+        "index": 0,
+        "backend": "trt",
+        "inputs": 1120,
+        "sites": 271864,
+        "faces": 540668,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "degenerate": 0,
+        "area": 1.034161,
+        "rgb": [
+          0.7756,
+          0.7223,
+          0.6231
+        ]
+      },
+      {
+        "index": 1,
+        "backend": "native",
+        "inputs": 3180,
+        "sites": 842412,
+        "faces": 1684992,
+        "boundary": 19888,
+        "nonmanifold": 18139,
+        "degenerate": 0,
+        "area": 2.1975,
+        "rgb": [
+          0.4437,
+          0.3447,
+          0.2472
+        ]
+      },
+      {
+        "index": 1,
+        "backend": "onnx",
+        "inputs": 3180,
+        "sites": 842371,
+        "faces": 1684806,
+        "boundary": 20156,
+        "nonmanifold": 18168,
+        "degenerate": 0,
+        "area": 2.197059,
+        "rgb": [
+          0.4442,
+          0.3452,
+          0.2473
+        ]
+      },
+      {
+        "index": 1,
+        "backend": "trt",
+        "inputs": 3180,
+        "sites": 842179,
+        "faces": 1684408,
+        "boundary": 20050,
+        "nonmanifold": 18226,
+        "degenerate": 0,
+        "area": 2.196709,
+        "rgb": [
+          0.4447,
+          0.3456,
+          0.2477
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "index": 0,
+        "backend": "onnx",
+        "cell_iou": 0.999993,
+        "face_change": 12,
+        "displacement_voxels_p95": 0.00114,
+        "rgb_mae": 0.000994,
+        "material_mae": 0.000756
+      },
+      {
+        "index": 0,
+        "backend": "trt",
+        "cell_iou": 0.999996,
+        "face_change": 10,
+        "displacement_voxels_p95": 0.0013,
+        "rgb_mae": 0.002308,
+        "material_mae": 0.001454
+      },
+      {
+        "index": 1,
+        "backend": "onnx",
+        "cell_iou": 0.971888,
+        "face_change": -186,
+        "displacement_voxels_p95": 0.16389,
+        "rgb_mae": 0.001243,
+        "material_mae": 0.000713
+      },
+      {
+        "index": 1,
+        "backend": "trt",
+        "cell_iou": 0.970222,
+        "face_change": -584,
+        "displacement_voxels_p95": 0.17198,
+        "rgb_mae": 0.001497,
+        "material_mae": 0.000843
+      }
+    ],
+    "surfaces": [
+      {
+        "index": 0,
+        "route": "native_serial",
+        "sha256": "b3ab17ba6c7e8632b8c12f7d8164ea5ca4d753f1b068cbb679a4701e5ba8c5ff",
+        "extent": 1.000024,
+        "f_at_02": 1,
+        "p95": 0,
+        "mean_iou": 1,
+        "triangles": 540658,
+        "boundary": 3095,
+        "nonmanifold": 7,
+        "components": 1
+      },
+      {
+        "index": 0,
+        "route": "onnx",
+        "sha256": "01f7024722681d90f45fcf18d24b45408f1e2960604d9224ff3a6d44a3537560",
+        "extent": 1.000024,
+        "f_at_02": 1,
+        "p95": 0.00554,
+        "mean_iou": 1,
+        "triangles": 540670,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "components": 1
+      },
+      {
+        "index": 0,
+        "route": "trt",
+        "sha256": "a7665f5f3684ff67302b215f48e64e769a0fbc1500584b1d592a6c8987e81ce1",
+        "extent": 1.000025,
+        "f_at_02": 1,
+        "p95": 0.005292,
+        "mean_iou": 1,
+        "triangles": 540668,
+        "boundary": 3083,
+        "nonmanifold": 7,
+        "components": 1
+      },
+      {
+        "index": 1,
+        "route": "native_serial",
+        "sha256": "656a52a1a1fccca788459bad71cc1eb00fce2af5d7014757faebbdb542b6f5e7",
+        "extent": 0.998973,
+        "f_at_02": 1,
+        "p95": 0,
+        "mean_iou": 1,
+        "triangles": 1684992,
+        "boundary": 19888,
+        "nonmanifold": 18139,
+        "components": 1
+      },
+      {
+        "index": 1,
+        "route": "onnx",
+        "sha256": "cb213eb249be2913e5ccc284f4ebcf7d1809a13fab26e9de9a26d38693599fe5",
+        "extent": 0.998922,
+        "f_at_02": 0.999969,
+        "p95": 0.010394,
+        "mean_iou": 0.999768,
+        "triangles": 1684806,
+        "boundary": 20156,
+        "nonmanifold": 18168,
+        "components": 1
+      },
+      {
+        "index": 1,
+        "route": "trt",
+        "sha256": "0b4b159c44bc616295359bd7605bff432f9436e2fee12c0abe1d49a60441c8ce",
+        "extent": 0.999012,
+        "f_at_02": 0.999939,
+        "p95": 0.01048,
+        "mean_iou": 0.999643,
+        "triangles": 1684408,
+        "boundary": 20050,
+        "nonmanifold": 18226,
+        "components": 2
+      }
+    ]
+  }
+}

@@ -375,3 +375,26 @@ reference, but 50 positions changed. With the reference grid fixed, the
 shape and texture samplers still receive the candidate features. This
 control requires the native occupancy path and has no measured production
 speedup. Dog final cell IoU was at least 0.999989 across these cases.
+
+### Replay of the widest 512 encoder batch
+
+[Results and PLY hashes](results/encoder-width32.json) follow the pair
+retained after a batch of 32 alternating crops. Use width512 from
+modelpnt, repeat the four replay actions above with batch 32, and
+run surfaces on both mesh directories. The retained embeddings come
+from a batch, but geometry is decoded separately per object. The
+reference uses the single-image native encoder in both comparisons.
+
+| Pottery encoder | Occupancy | Mesh cell IoU | Mean silhouette IoU | F at 2% | Nonmanifold edges |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Serial PyTorch | Native | 1.0000 | 1.0000 | 1.0000 | 18139 |
+| ONNX Runtime | Predicted | 0.7038 | 0.9892 | 0.9998 | 24265 |
+| TensorRT | Predicted | 0.5434 | 0.9871 | 0.9893 | 23597 |
+| ONNX Runtime | Fixed native | 0.9719 | 0.9998 | 1.0000 | 18168 |
+| TensorRT | Fixed native | 0.9702 | 0.9996 | 0.9999 | 18226 |
+
+The fixed TensorRT control produced two connected components instead
+of the reference's one. A nearly identical silhouette can hide topology
+changes. F scores are rounded, use the JSON for comparisons. Only the
+encoder used the wide batch. Neither the timings nor this small sample
+establish production throughput or unchanged output quality.
