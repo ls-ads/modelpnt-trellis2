@@ -352,3 +352,26 @@ nonmanifold edges. Its F-score against itself is one, which measures
 agreement only. No variant has production geometry qualification.
 Repeat these checks before selecting a precision or schedule on another
 device. The two photos are insufficient to estimate a general error rate.
+
+### Encoder features and the occupancy decision
+
+[Feature replay](results/encoder-replay.json) uses the 512-pixel
+[FP16 attention encoder](https://github.com/ls-ads/modelpnt-dinov3/tree/bc20122).
+Run guided, photomasks, meshes and fixedmeshes in order with the same
+encoder build directory and batch number in the modelpnt packer. Repeat
+for batches one and two. Each candidate uses the same input photographs
+and the native mask crop. The reference always uses serial native encoder
+features. All downstream denoising and decoding use PyTorch.
+
+| Pottery encoder | Batch | Changed occupancy sites | Final cell IoU | IoU with reference occupancy |
+| --- | ---: | ---: | ---: | ---: |
+| ONNX Runtime | 1 | 6 | 0.7600 | 0.9720 |
+| TensorRT | 1 | 57 | 0.6133 | 0.9695 |
+| ONNX Runtime | 2 | 33 | 0.6985 | 0.9750 |
+| TensorRT | 2 | 50 | 0.6455 | 0.9733 |
+
+The paired TensorRT pottery grid had the same number of sites as the
+reference, but 50 positions changed. With the reference grid fixed, the
+shape and texture samplers still receive the candidate features. This
+control requires the native occupancy path and has no measured production
+speedup. Dog final cell IoU was at least 0.999989 across these cases.
