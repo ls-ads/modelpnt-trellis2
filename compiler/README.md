@@ -288,3 +288,67 @@ Keep serial PyTorch as the reference. No alternative preserved mesh cells
 across both examples. These cell comparisons measure agreement with a
 diagnostic decoder. They cannot establish perceptual quality or fidelity
 to ground truth. Displacement and material errors cover shared cells only.
+
+## Compile only the last Euler steps
+
+Start from the same two native photo references as the structure schedule
+test. Use modelpnt actions tailflow, tailgrids in the decoder compiler,
+tailmeshes and surfaces. The underlying commands from this directory are
+
+```sh
+work=/content/modelpnt-compile/reference
+scratch=$(mktemp -d)
+python structure_tail.py /tmp/trellis2 "$work" "$scratch"
+python ../../modelpnt-trellis-image-large/compiler/structure_compare.py /tmp/decoder-weights "$work" tail
+python structure_meshes.py /tmp/trellis2 "$work" "$scratch/meshes" tail
+```
+
+Compare eager serial PyTorch to the same transformer captured in a CUDA
+graph. Both must reproduce the original native latent tensors exactly.
+The hybrid schedules replay that graph before switching all six groups
+to ONNX Runtime or TensorRT for the last 1, 2, 4, 8 or 12 Euler steps.
+Each step includes every guidance prediction required at that timestep.
+These runs use static batch one and fail on any skipped group. Graph
+capture, build and warmup are outside the timed region. The benchmark
+counts calls by backend and reports per-photo relative L2 error.
+
+The comparison uses tail-routes.safetensors and tail-grids.safetensors
+to avoid mixing results with the separate batching experiment. Collect
+all stages in order from one session and discard stale data on failure.
+
+### A100 final-step comparison
+
+[Full measurements](results/structure-tail.json) cover 12 schedules
+and 24 diagnostic surfaces. All six five-block groups passed for both
+compiled runtimes. The throughput below is the warm structure sampler
+alone. The last three columns compare pottery to serial PyTorch.
+
+| Schedule | Images/min | Changed grid cells | Mesh cell IoU | Mean silhouette IoU |
+| --- | ---: | ---: | ---: | ---: |
+| native_serial | 24.445 | 0 | 1.0000 | 1.0000 |
+| native_graph | 25.182 | 0 | 1.0000 | 1.0000 |
+| onnx_last1 | 24.450 | 2 | 0.9146 | 0.9993 |
+| onnx_last2 | 23.763 | 3 | 0.8087 | 0.9986 |
+| onnx_last4 | 21.348 | 15 | 0.7239 | 0.9979 |
+| onnx_last8 | 17.757 | 107 | 0.6196 | 0.9961 |
+| onnx_last12 | 15.207 | 51 | 0.6591 | 0.9966 |
+| trt_last1 | 25.425 | 1 | 0.8456 | 0.9988 |
+| trt_last2 | 25.689 | 6 | 0.8181 | 0.9987 |
+| trt_last4 | 26.800 | 47 | 0.6468 | 0.9958 |
+| trt_last8 | 29.329 | 186 | 0.4950 | 0.9870 |
+| trt_last12 | 32.382 | 309 | 0.4560 | 0.9891 |
+
+Native CUDA graph replay increased throughput by 3.0% in this run.
+It matched both serial latents exactly and both diagnostic PLY hashes.
+Every schedule matched the reference dog PLY. Pottery changed under all
+compiled schedules. Using TensorRT throughout increased throughput by
+32.5%, with 98.91% mean silhouette IoU and 45.60% mesh cell IoU.
+The surface evaluator uses three fixed axes after centering and scaling
+each mesh independently. This explains why a close silhouette can
+coexist with substantial local changes.
+
+The reference pottery mesh itself has 19,888 boundary edges and 18,139
+nonmanifold edges. Its F-score against itself is one, which measures
+agreement only. No variant has production geometry qualification.
+Repeat these checks before selecting a precision or schedule on another
+device. The two photos are insufficient to estimate a general error rate.

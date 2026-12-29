@@ -38,7 +38,7 @@ def evolve(predict, noise, features, times, config, mode):
 
 
 @torch.no_grad()
-def run(weights, root, scratch):
+def reference(weights, root):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     features = load_file(str(root/"features.safetensors"))["native"].cuda()
@@ -61,6 +61,12 @@ def run(weights, root, scratch):
         block, examples = adapter.load(weights, Profile(first=first, count=5, precision="bf16"))
         stages.append(block.eval().cuda())
     phases = examples[0][-2:]
+    return features, baseline, config, times, noise, prepare, finish, stages, phases
+
+
+@torch.no_grad()
+def run(weights, root, scratch):
+    features, baseline, config, times, noise, prepare, finish, stages, phases = reference(weights, root)
     hooks = {b:Substitution(weights, scratch/f"batch{b}", list(range(6)), record_events=False)
              for b in (1,2)}
     profiles = {b:Profile(batch=b, count=5, precision="bf16") for b in hooks}

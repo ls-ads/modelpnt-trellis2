@@ -14,8 +14,8 @@ from structure_routes import ENGINES, MODES
 ROUTES = tuple(engine+"_"+mode for engine in ENGINES for mode in MODES)
 
 
-def cases_for(grids, features, reference, device):
-    if set(grids) != set(ROUTES):
+def cases_for(grids, features, reference, device, routes=ROUTES):
+    if set(grids) != set(routes):
         raise ValueError("incomplete structure grid comparison")
     if features.shape != (2,1029,1024) or not torch.isfinite(features).all():
         raise ValueError("invalid native image features")
@@ -24,7 +24,7 @@ def cases_for(grids, features, reference, device):
     cases = []
     for index in range(2):
         cond = features[index:index+1].to(device)
-        for tag in ROUTES:
+        for tag in routes:
             grid = grids[tag]
             if grid.dtype != torch.bool or grid.shape != (2,32,32,32):
                 raise ValueError("invalid occupancy grid")
@@ -36,18 +36,25 @@ def cases_for(grids, features, reference, device):
 
 
 @torch.no_grad()
-def main(weights, work, scratch):
+def main(weights, work, scratch, suite="structure"):
+    if suite == "tail":
+        from structure_tail import SCHEDULES
+        routes = tuple(SCHEDULES)
+    elif suite == "structure":
+        routes = ROUTES
+    else:
+        raise ValueError("unknown structure experiment")
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     features = load_file(str(work/"features.safetensors"))["native"]
     reference = load_file(str(work/"photo-masks.safetensors"))["native"]
-    grids = load_file(str(work/"structure-grids.safetensors"))
-    cases = cases_for(grids, features, reference, "cuda")
+    grids = load_file(str(work/f"{suite}-grids.safetensors"))
+    cases = cases_for(grids, features, reference, "cuda", routes)
     scratch.mkdir(exist_ok=False)
     decode_cases(weights, pipeline(weights), cases, scratch, verbose=False)
     for i in range(2):
         ref = load_file(str(scratch/f"{i}-native_serial.safetensors"))
-        for tag in ROUTES:
+        for tag in routes:
             if tag == "native_serial":
                 continue
             candidate = load_file(str(scratch/f"{i}-{tag}.safetensors"))
@@ -56,4 +63,4 @@ def main(weights, work, scratch):
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:]))
+    main(*map(Path, sys.argv[1:4]), *sys.argv[4:])
